@@ -1,0 +1,99 @@
+{
+ "impute_month_shift": 1,
+ "note": "shift=1: 未確定分を『前月』の典型日構成で補完（テスト月を含まない＝アウトオブサンプル）。本番は前年同月の典型日を使用。",
+ "mask": "北海道=T0（典型日の負荷で代用）, 東北=T3（需要のみ）, 中部=T2（需要・総発電・風力＋太陽光）",
+ "n_slots": 17520,
+ "areas": {
+  "03": {
+   "imputed_TV_pp_mean": 1.41,
+   "imputed_TV_pp_p95": 2.82,
+   "imputed_co2_abs_err_gkWh_mean": 6.0,
+   "imputed_co2_abs_err_gkWh_p95": 16.3,
+   "imputed_nonfossil_abs_err_pp_mean": 0.81,
+   "TV_pp_mean": 13.43,
+   "TV_pp_p95": 19.84,
+   "unk_share_pp_mean": 13.43,
+   "unk_share_pp_p95": 19.83,
+   "co2_abs_err_identified_part_gkWh_mean": 5.8,
+   "import_share_abs_err_pp_mean": 0.07
+  },
+  "04": {
+   "imputed_TV_pp_mean": 8.66,
+   "imputed_TV_pp_p95": 15.96,
+   "imputed_co2_abs_err_gkWh_mean": 29.6,
+   "imputed_co2_abs_err_gkWh_p95": 78.9,
+   "imputed_nonfossil_abs_err_pp_mean": 3.37,
+   "TV_pp_mean": 74.43,
+   "TV_pp_p95": 91.79,
+   "unk_share_pp_mean": 73.02,
+   "unk_share_pp_p95": 91.15,
+   "co2_abs_err_identified_part_gkWh_mean": 138.7,
+   "import_share_abs_err_pp_mean": 0.52
+  },
+  "05": {
+   "imputed_TV_pp_mean": 0.01,
+   "imputed_TV_pp_p95": 0.04,
+   "imputed_co2_abs_err_gkWh_mean": 0.0,
+   "imputed_co2_abs_err_gkWh_p95": 0.1,
+   "imputed_nonfossil_abs_err_pp_mean": 0.0,
+   "TV_pp_mean": 0.06,
+   "TV_pp_p95": 0.05,
+   "unk_share_pp_mean": 0.05,
+   "unk_share_pp_p95": 0.0,
+   "co2_abs_err_identified_part_gkWh_mean": 0.1,
+   "import_share_abs_err_pp_mean": 0.01
+  },
+  "06": {
+   "imputed_TV_pp_mean": 0.02,
+   "imputed_TV_pp_p95": 0.06,
+   "imputed_co2_abs_err_gkWh_mean": 0.1,
+   "imputed_co2_abs_err_gkWh_p95": 0.3,
+   "imputed_nonfossil_abs_err_pp_mean": 0.01,
+   "TV_pp_mean": 0.07,
+   "TV_pp_p95": 0.06,
+   "unk_share_pp_mean": 0.05,
+   "unk_share_pp_p95": 0.0,
+   "co2_abs_err_identified_part_gkWh_mean": 0.2,
+   "import_share_abs_err_pp_mean": 0.04
+  },
+  "07": {
+   "imputed_TV_pp_mean": 0.01,
+   "imputed_TV_pp_p95": 0.03,
+   "imputed_co2_abs_err_gkWh_mean": 0.1,
+   "imputed_co2_abs_err_gkWh_p95": 0.2,
+   "imputed_nonfossil_abs_err_pp_mean": 0.01,
+   "TV_pp_mean": 0.01,
+   "TV_pp_p95": 0.03,
+   "unk_share_pp_mean": 0.0,
+   "unk_share_pp_p95": 0.0,
+   "co2_abs_err_identified_part_gkWh_mean": 0.1,
+   "import_share_abs_err_pp_mean": 0.03
+  },
+  "08": {
+   "imputed_TV_pp_mean": 0.0,
+   "imputed_TV_pp_p95": 0.0,
+   "imputed_co2_abs_err_gkWh_mean": 0.0,
+   "imputed_co2_abs_err_gkWh_p95": 0.0,
+   "imputed_nonfossil_abs_err_pp_mean": 0.0,
+   "TV_pp_mean": 0.0,
+   "TV_pp_p95": 0.0,
+   "unk_share_pp_mean": 0.0,
+   "unk_share_pp_p95": 0.0,
+   "co2_abs_err_identified_part_gkWh_mean": 0.0,
+   "import_share_abs_err_pp_mean": 0.0
+  },
+  "09": {
+   "imputed_TV_pp_mean": 0.0,
+   "imputed_TV_pp_p95": 0.0,
+   "imputed_co2_abs_err_gkWh_mean": 0.0,
+   "imputed_co2_abs_err_gkWh_p95": 0.0,
+   "imputed_nonfossil_abs_err_pp_mean": 0.0,
+   "TV_pp_mean": 0.0,
+   "TV_pp_p95": 0.0,
+   "unk_share_pp_mean": 0.0,
+   "unk_share_pp_p95": 0.0,
+   "co2_abs_err_identified_part_gkWh_mean": 0.0,
+   "import_share_abs_err_pp_mean": 0.0
+  }
+ }
+}

@@ -1,0 +1,5 @@
+pandas==3.0.5
+numpy==2.5.3
+holidays==0.110
+shapely==2.2.0
+requests==2.34.2

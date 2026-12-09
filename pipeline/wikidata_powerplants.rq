@@ -1,0 +1,12 @@
+SELECT ?p ?ja ?en ?coord ?cap ?typeLabel ?fuelLabel ?opLabel ?start ?end ?status WHERE {
+  ?p wdt:P31/wdt:P279* wd:Q159719 ; wdt:P17 wd:Q17 ; wdt:P625 ?coord .
+  OPTIONAL { ?p rdfs:label ?ja FILTER(lang(?ja)="ja") }
+  OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en)="en") }
+  OPTIONAL { ?p wdt:P2109 ?cap }
+  OPTIONAL { ?p wdt:P31 ?type }
+  OPTIONAL { ?p wdt:P618 ?fuel }
+  OPTIONAL { ?p wdt:P137 ?op }
+  OPTIONAL { ?p wdt:P729 ?start }
+  OPTIONAL { ?p wdt:P576 ?end }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "ja,en". }
+}

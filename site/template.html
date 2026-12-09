@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan Power Trace — あなたの電気はどこから来るか</title>
+<meta name="description" content="日本の電力エリアごとに、消費される電気の電源構成・発電エリア・CO2原単位・卸電力価格を30分単位で追跡する研究用ツール。送配電各社とJEPXの公開データから毎時自動更新。">
+<meta name="color-scheme" content="light">
+<style>
+:root{color-scheme:light;--navy:#051C2A;--blue:#163E93;--cyan:#30A3DA;--ink:#060200;--mute:#5B6670;--line:#D9DEE4;--bg:#FFFFFF;--soft:#F4F6F9;--sb:330px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;font-size:14px;line-height:1.5}
+main{margin-right:var(--sb);padding:22px 28px 60px;max-width:1180px}
+.kicker{font-size:11px;letter-spacing:.12em;color:var(--blue);font-weight:700}
+h1{font-family:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400;font-size:30px;line-height:1.2;margin:6px 0;color:var(--navy)}
+.sub{color:var(--mute);max-width:840px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.badge{border:1px solid var(--line);border-radius:2px;padding:3px 8px;font-size:11.5px;color:var(--navy);background:#fff}
+.badge b{color:var(--blue)}
+.badge.pre{border-color:var(--cyan);background:#EAF6FC}
+.badge.fin{border-color:var(--navy)}
+.tabs{display:flex;gap:0;margin:16px 0 0;border-bottom:2px solid var(--navy)}
+.tabs button{font:inherit;font-size:13px;font-weight:700;padding:8px 16px;border:0;background:#fff;color:var(--blue);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--cyan)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--navy);border-bottom:1px solid var(--line);margin-top:16px}
+.kpi{padding:12px 14px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:11.5px;color:var(--mute)}
+.kpi .v{font-size:28px;font-weight:300;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;color:var(--mute);margin-left:2px}
+.kpi .r{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+section.card{margin-top:26px}
+.atitle{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;color:var(--navy);margin:0 0 2px;line-height:1.35}
+.atitle .n{font-family:Arial,sans-serif;font-size:11px;color:#fff;background:var(--navy);padding:1px 6px;margin-right:8px;vertical-align:3px}
+.desc{font-size:12px;color:var(--mute);margin-bottom:6px}
+.src{font-size:10.5px;color:var(--mute);margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit}
+.axis text{font-size:10px;fill:var(--mute)}
+.axis line{stroke:#C9CFD6;stroke-width:1}
+.grid line{stroke:#EDF0F3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:1px}
+.tt{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--navy);box-shadow:0 2px 8px rgba(5,28,42,.15);padding:8px 10px;font-size:11.5px;z-index:50;display:none;min-width:170px;max-width:290px}
+.tt .h{font-weight:700;color:var(--navy);margin-bottom:3px}
+.tt .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.tt .row b{font-variant-numeric:tabular-nums}
+.tt .k{display:inline-block;width:12px;height:2px;margin-right:6px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--navy);font-weight:700;border-bottom:1px solid var(--navy);background:#fff}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:13px}
+.method h3{font-size:14px;color:var(--navy);margin:16px 0 4px}
+.method p,.method li{font-size:12.5px;color:#222}
+.method code{background:var(--soft);padding:1px 4px;font-size:11.5px}
+.ok{color:#163E93;font-weight:700}.ng{color:#9B1C1C;font-weight:700}
+.flag{border-left:3px solid var(--cyan);background:var(--soft);padding:8px 12px;font-size:12px;margin:8px 0}
+.empty{padding:24px;border:1px dashed var(--line);color:var(--mute);font-size:13px;text-align:center}
+aside{position:fixed;top:0;right:0;width:var(--sb);height:100vh;background:#fff;border-left:1px solid var(--line);padding:14px 16px 10px;display:flex;flex-direction:column;gap:7px;z-index:40;overflow:hidden}
+aside h2{font-size:12px;letter-spacing:.1em;margin:0;color:#fff;background:var(--navy);padding:6px 10px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.f{display:flex;flex-direction:column;gap:2px}
+.f.full{grid-column:1/3}
+.f label,.lab{font-size:10.5px;color:var(--mute);font-weight:700}
+select,input[type=number],input[type=date]{font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid #BFC6CE;border-radius:2px;background:#fff;color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--blue);margin:2px 0}
+.seg{display:flex;border:1px solid var(--blue);border-radius:2px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:11.5px;padding:4px 2px;border:0;background:#fff;color:var(--blue);cursor:pointer;border-right:1px solid var(--blue)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--blue);color:#fff}
+.seg button:disabled{color:#AAB2BA;cursor:not-allowed}
+.timebox{display:flex;align-items:center;gap:8px}
+.timebox .t{font-size:22px;font-weight:300;color:var(--navy);font-variant-numeric:tabular-nums;min-width:64px}
+.btn{font:inherit;font-size:11.5px;border:1px solid var(--navy);background:#fff;color:var(--navy);padding:3px 8px;cursor:pointer;border-radius:2px}
+.btn.pri{background:var(--navy);color:#fff}
+.hint{font-size:10px;color:var(--mute);line-height:1.35}
+.sbgroup{border-top:1px solid var(--line);padding-top:6px}
+.sbgroup .gt{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.only-daily,.only-typ{display:none}
+body.m-daily .only-daily{display:block}body.m-typ .only-typ{display:block}
+body.m-daily .fg .only-daily,body.m-typ .fg .only-typ{display:flex}
+body.m-market .no-market{display:none}
+body:not(.m-market) .only-market{display:none}
+#drawerBtn{display:none}
+@media (max-width:980px){
+  :root{--sb:300px}
+  main{margin-right:0;padding:16px 14px 80px}
+  aside{transform:translateX(100%);transition:transform .2s;box-shadow:-4px 0 16px rgba(0,0,0,.15);overflow:auto}
+  aside.open{transform:none}
+  #drawerBtn{display:block;position:fixed;right:12px;bottom:14px;z-index:45;background:var(--navy);color:#fff;border:0;padding:10px 14px;font:inherit;font-weight:700;border-radius:2px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi{border-bottom:1px solid var(--line)}
+  .grid2{grid-template-columns:1fr}
+  h1{font-size:24px}
+  .tabs button{padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="m-daily">
+<main>
+<header>
+  <div class="kicker">JAPAN POWER TRACE · 研究用シミュレーター</div>
+  <h1>あなたのコンセントに届く電気は、どこで・何から作られているか</h1>
+  <div class="sub">送配電各社が公表する30分ごとの需給実績、JEPXの約定価格、地域間連系線のトポロジーをもとに、エリア間の電力の流れを<b>比例配分トレーシング</b>で追跡します。毎時自動更新。</div>
+  <div class="badges" id="badges"></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button data-m="daily" class="on" role="tab">日別（実績・速報）</button>
+    <button data-m="typ" role="tab">典型日（12ヶ月）</button>
+    <button data-m="market" role="tab">マーケット</button>
+  </div>
+</header>
+
+<div class="no-market">
+<div class="kpis" id="kpis"></div>
+<section class="card">
+  <div class="grid2">
+    <div>
+      <h3 class="atitle" id="t1"></h3>
+      <div class="desc">地域間連系線の推定潮流（矢印・MW）。色の濃さは、選択エリアで消費される電気のうち各エリアで発電された割合。点は10万kW以上の主要発電所（参考表示）。斜線はデータ未着のエリア。</div>
+      <svg id="map" viewBox="0 0 560 560" role="img" aria-label="日本の電力エリアと連系線潮流の地図"></svg>
+      <div class="legend" id="mapLegend"></div>
+      <div class="src">出典: 各一般送配電事業者「エリア需給実績」等、OCCTO連系線運用容量（配分の重み）、WRI Global Power Plant Database、Wikidata、dataofjapan/land。発電所ごとの出力は容量按分による推計値。</div>
+    </div>
+    <div>
+      <h3 class="atitle" id="t2"></h3>
+      <div class="desc">発電エリア別の内訳。他エリア分は連系線経由で流入した電気の推定値。</div>
+      <svg id="orig" viewBox="0 0 520 150"></svg>
+      <h3 class="atitle" style="margin-top:14px" id="t3"></h3>
+      <div class="desc">同じ時刻の電気を「物理的な電源構成」と「証書を充当した後の契約上の表示」で比べたもの。</div>
+      <svg id="cert" viewBox="0 0 520 150"></svg>
+      <div class="legend" id="certLegend"></div>
+      <div class="src">非化石証書（再エネ指定）。CO<sub>2</sub>のマーケット基準値は、証書を充当した分を0とし、残りに物理ミックスの原単位を当てた簡易近似です（残余ミックスの補正はしていません）。</div>
+    </div>
+  </div>
+</section>
+<section class="card">
+  <h3 class="atitle"><span class="n">1</span><span id="t4"></span></h3>
+  <div class="desc" id="d4"></div>
+  <div class="seg" style="width:180px;margin:4px 0" id="unitSeg"><button data-u="mw" class="on">MW</button><button data-u="pct">構成比 %</button></div>
+  <svg id="stack" viewBox="0 0 760 270"></svg>
+  <div class="legend" id="stackLegend"></div>
+  <div class="src">出典: 各送配電「エリア需給実績」を当研究で処理（比例配分トレーシング）。揚水・蓄電池の放電は独立した区分、充電は需要側に計上。</div>
+</section>
+<section class="card grid2">
+  <div>
+    <h3 class="atitle"><span class="n">2</span><span id="t5"></span></h3>
+    <div class="desc" id="d5"></div>
+    <svg id="co2" viewBox="0 0 520 230"></svg>
+    <div class="src">排出係数: 電力中央研究所(2009)の発電燃料燃焼分（経済産業省資料に掲載）。LNGの複合比率と「火力その他」の係数は仮定値で、パラメータで変更可。未確定分は0として扱わず、推計補完しない設定では原単位から除外します。</div>
+  </div>
+  <div>
+    <h3 class="atitle"><span class="n">3</span><span id="t6"></span></h3>
+    <div class="desc" id="d6"></div>
+    <svg id="price" viewBox="0 0 520 230"></svg>
+    <div class="src">出典: 日本卸電力取引所（JEPX）スポット市場取引結果（税抜）。処理方法は監視等委が公表している2024年度のエリア別年間平均と照合済み。</div>
+  </div>
+</section>
+<section class="card">
+  <h3 class="atitle"><span class="n">4</span><span id="t7"></span></h3>
+  <div class="desc">月間使用量と単価の内訳試算（市場連動型プランを想定、選択月の実績または典型日）。家庭の使い方の時間パターンはエリア需要の形で代用しています。</div>
+  <div id="bill"></div>
+</section>
+<section class="card">
+  <h3 class="atitle"><span class="n">5</span><span id="t8"></span></h3>
+  <div class="desc">典型日モデルの対象期間全体（12ヶ月・全時間帯、消費量で加重）。「消費側」の幅は潮流推定3方式の最小〜最大。</div>
+  <div class="scroll" id="annual"></div>
+</section>
+</div>
+
+<div class="only-market">
+<section class="card">
+  <h3 class="atitle"><span class="n">M1</span><span id="mt1"></span></h3>
+  <div class="desc">JEPXスポット（翌日市場）。明日分は毎日10時ごろの約定後に反映されます。ベース＝0〜24時平均、日中＝8〜20時平均（税抜、円/kWh）。分断コマ＝エリアプライスがシステムプライスと異なるコマ数。</div>
+  <div class="scroll" id="mtab"></div>
+  <svg id="mday" viewBox="0 0 760 240" style="margin-top:10px"></svg>
+  <div class="legend" id="mdayLegend"></div>
+  <div class="src">出典: 日本卸電力取引所（JEPX）スポット市場・時間前市場取引結果。</div>
+</section>
+<section class="card">
+  <h3 class="atitle"><span class="n">M2</span><span id="mt2"></span></h3>
+  <div class="desc">上場電力先物の原資産と同じ定義で計算した月次の実現値（東＝JEPX東京、西＝JEPX関西、中部＝JEPX中部。ベースロード＝全日0〜24時の単純平均、日中ロード＝平日8〜20時の単純平均）。当月は月初来の暫定値。</div>
+  <svg id="mmon" viewBox="0 0 760 250"></svg>
+  <div class="legend" id="mmonLegend"></div>
+  <div class="scroll" id="mmonTab"></div>
+  <div class="flag" id="futNote"></div>
+</section>
+<section class="card grid2">
+  <div>
+    <h3 class="atitle"><span class="n">M3</span><span id="mt3"></span></h3>
+    <div class="desc">東京エリアと関西エリアのベース価格差（東−西、日次）。50Hz/60Hzをまたぐ周波数変換設備の混雑が主因で値差が出ます。</div>
+    <svg id="mew" viewBox="0 0 520 230"></svg>
+  </div>
+  <div>
+    <h3 class="atitle"><span class="n">M4</span><span id="mt4"></span></h3>
+    <div class="desc">時間前市場（全国、約定量加重の日平均）とスポットのシステムプライス（日平均）。</div>
+    <svg id="mintra" viewBox="0 0 520 230"></svg>
+  </div>
+</section>
+</div>
+
+<section class="card method">
+  <h3 class="atitle"><span class="n">6</span>方法・検証・限界</h3>
+  <div id="method"></div>
+</section>
+</main>
+
+<aside id="sb">
+  <h2>パラメータ</h2>
+  <div class="fg">
+    <div class="f"><label for="pref">都道府県</label><select id="pref"></select></div>
+    <div class="f"><label for="sub">細区分</label><select id="sub" disabled></select></div>
+  </div>
+  <div class="only-daily">
+    <div class="lab">日付</div>
+    <div class="timebox"><button class="btn" id="dPrev" aria-label="前日">◀</button><input type="date" id="date"><button class="btn" id="dNext" aria-label="翌日">▶</button></div>
+  </div>
+  <div class="fg only-typ">
+    <div class="f"><label for="month">月</label><select id="month"></select></div>
+    <div class="f"><label>日種別</label><div class="seg" id="dtSeg"><button data-d="0" class="on">平日</button><button data-d="1">土日祝</button></div></div>
+  </div>
+  <div class="f full no-market"><label for="slot">時刻（30分コマの開始時刻）</label>
+    <div class="timebox"><span class="t" id="tlabel">12:00</span><input type="range" id="slot" min="0" max="47" value="24" step="1" aria-label="時刻"><button class="btn" id="play" aria-label="再生">▶</button></div></div>
+  <div class="sbgroup no-market"><div class="gt">モデル</div>
+    <div class="f full only-typ"><label>連系線潮流の推定方式</label><div class="seg" id="varSeg"><button data-v="capw" class="on">容量重み</button><button data-v="minnorm">最小ノルム</button><button data-v="noloopdc">ループ内DC=0</button></div></div>
+    <div class="f full only-daily"><label>データ未着エリアからの流入</label><div class="seg" id="impSeg"><button data-i="1" class="on">推計で補完</button><button data-i="0">未確定のまま</button></div></div>
+    <div class="f full" style="margin-top:6px"><label for="certR">非化石証書（再エネ指定）の充当率 <span id="certv">0%</span></label><input type="range" id="certR" min="0" max="100" value="0" step="5"></div>
+  </div>
+  <div class="sbgroup no-market"><div class="gt">排出係数（g-CO<sub>2</sub>/kWh）</div>
+    <div class="fg">
+      <div class="f"><label for="efCoal">石炭</label><input type="number" id="efCoal" value="863.8" step="1"></div>
+      <div class="f"><label for="efOil">石油</label><input type="number" id="efOil" value="695.1" step="1"></div>
+      <div class="f"><label for="efLs">LNG汽力</label><input type="number" id="efLs" value="476.1" step="1"></div>
+      <div class="f"><label for="efLc">LNG複合</label><input type="number" id="efLc" value="375.1" step="1"></div>
+      <div class="f"><label for="ccShare">LNG複合比率 %（仮定）</label><input type="number" id="ccShare" value="80" min="0" max="100" step="5"></div>
+      <div class="f"><label for="efTo">火力その他（仮定）</label><input type="number" id="efTo" value="695.1" step="1"></div>
+    </div></div>
+  <div class="sbgroup no-market"><div class="gt">料金試算</div>
+    <div class="fg">
+      <div class="f"><label for="kwh">月間使用量 kWh</label><input type="number" id="kwh" value="400" min="0" step="10"></div>
+      <div class="f"><label for="adder">加算額 円/kWh（税抜）</label><input type="number" id="adder" value="0" step="0.1"></div>
+      <div class="f"><label for="levy">再エネ賦課金 円/kWh</label><input type="number" id="levy" value="4.18" step="0.01"></div>
+      <div class="f"><label for="tax">消費税 %</label><input type="number" id="tax" value="10" step="1"></div>
+    </div>
+  </div>
+  <div class="sbgroup only-market"><div class="gt">マーケット表示</div>
+    <div class="f full"><label for="mRange">期間</label><select id="mRange"><option value="60">直近60日</option><option value="120" selected>直近120日</option><option value="9999">全期間</option></select></div>
+    <div class="hint">エリアは上の都道府県で選びます（M1のグラフ）。</div>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:auto"><button class="btn" id="reset">初期値に戻す</button><button class="btn pri" id="closeSb" style="display:none">閉じる</button></div>
+  <div class="hint" id="sbfoot"></div>
+</aside>
+<button id="drawerBtn">⚙ パラメータ</button>
+<div class="tt" id="tt"></div>
+
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=0)=>(x!=null&&isFinite(x))?x.toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const hhmm=s=>`${String(Math.floor(s/2)).padStart(2,"0")}:${s%2?"30":"00"}`;
+
+let MODEL,GEO,VAL,VALP,MAN,IDX,MKT;const DAY={};
+const AREAS=["01","02","03","04","05","06","07","08","09"];
+const FU=["nuclear","hydro","geothermal","biomass","solar","wind","lng","coal","oil","thermal_other","storage","other","unk"];
+const FI=Object.fromEntries(FU.map((f,i)=>[f,i])),K=FU.length;
+const GROUPS=[
+ {id:"nuclear",ja:"原子力",f:["nuclear"],c:"#051C2A"},
+ {id:"hydro",ja:"水力",f:["hydro"],c:"#30A3DA"},
+ {id:"solar",ja:"太陽光",f:["solar"],c:"#A6DBF2"},
+ {id:"rnw",ja:"風力・地熱・バイオマス",s:"風力ほか",f:["wind","geothermal","biomass"],c:"#5C79B8"},
+ {id:"storage",ja:"揚水・蓄電池（放電）",s:"揚水・蓄電池",f:["storage"],c:"#E1E7F2"},
+ {id:"lng",ja:"LNG",f:["lng"],c:"#163E93"},
+ {id:"coal",ja:"石炭",f:["coal"],c:"#7A828C"},
+ {id:"oil",ja:"石油・その他",f:["oil","thermal_other","other"],c:"#C3C8CE"},
+ {id:"unk",ja:"未確定（データ未着エリア由来）",s:"未確定",f:["unk"],c:"url(#unkHatch)",lc:"#EEF0F3"}];
+const NONFOSSIL=["nuclear","hydro","solar","wind","geothermal","biomass"];
+const VARS=["capw","minnorm","noloopdc"];
+const HUB={"01":[142.6,43.4],"02":[140.7,39.3],"03":[139.5,36.0],"04":[137.4,35.25],"05":[136.85,36.6],"06":[135.6,34.75],"07":[132.7,34.75],"08":[133.45,33.55],"09":[130.75,32.6]};
+const DEF={mode:"daily",pref:"東京都",sub:0,month:1,dt:0,slot:24,v:"capw",imp:1,cert:0,efCoal:863.8,efOil:695.1,efLs:476.1,efLc:375.1,ccShare:80,efTo:695.1,kwh:400,adder:0,levy:4.18,tax:10,unit:"mw",date:null,mRange:"120"};
+let S=Object.assign({},DEF);
+const AJ=c=>MODEL.areas[c].ja;
+function dec(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Uint16Array(u.buffer)}
+const TD={};
+const cell=(m,d,s)=>((m*2+d)*48+s);
+const PATT='<pattern id="unkHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF0F3"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9AA3AD" stroke-width="1.3"/></pattern><pattern id="certHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#A6DBF2"/><line x1="0" y1="0" x2="0" y2="6" stroke="#163E93" stroke-width="1.4"/></pattern>';
+function defs(svg){el("defs",{},svg).innerHTML=PATT}
+const gcol=G=>G.c;
+
+// ---------------- sources ----------------
+function typSrc(){const m=S.month-1,d=S.dt;const T12=FU.length-1;
+ const pad=(arr,c)=>{const o=new Array(K).fill(0);for(let k=0;k<T12;k++)o[k]=arr[c*T12+k]/1e4;return o};
+ return {kind:"typ",vars:VARS,ok:()=>true,lastSlot:47,
+  sh:(a,s,v)=>{const o=pad(TD[a].cons[v],cell(m,d,s));return norm(o)},
+  osh:(a,s,v)=>{const arr=TD[a].orig[v],c=cell(m,d,s);return norm(Array.from({length:9},(_,k)=>arr[c*9+k]/1e4))},
+  load:(a,s)=>MODEL.A[a].load[cell(m,d,s)], dem:(a,s)=>MODEL.A[a].dem[cell(m,d,s)],
+  px:(a,s)=>MODEL.A[a].px[cell(m,d,s)].map(x=>x/100), sys:s=>MODEL.sys_price[cell(m,d,s)]/100,
+  flow:(s,v)=>MODEL.flows[v][cell(m,d,s)], curt:(a,s)=>MODEL.A[a].curt[cell(m,d,s)],
+  gen:(a,s)=>{const o=new Array(K).fill(0),g=TD[a].gen,c=cell(m,d,s);for(let k=0;k<T12;k++)o[k]=g[c*T12+k];return o},
+  tier:()=>1, monthIdx:m, daytype:d}}
+function daySrc(J){const m=+J.date.slice(5,7)-1;
+ const has=(a,s)=>!!(J.A[a]&&J.A[a].cons[s]);
+ let last=-1;for(let s=0;s<48;s++)if(AREAS.some(a=>has(a,s)))last=s;
+ return {kind:"day",vars:["capw"],J,ok:has,lastSlot:last,
+  sh:(a,s)=>{const r=(S.imp?J.A[a].cons_i:J.A[a].cons)[s];return r?norm(r.slice()):null},
+  osh:(a,s)=>{const r=J.A[a].orig[s];return r?norm(r.slice()):null},
+  load:(a,s)=>J.A[a]?J.A[a].load[s]:null, dem:(a,s)=>J.A[a]?J.A[a].dem[s]:null,
+  px:(a,s)=>{const p=J.px[a][s];return [p==null?null:p/100,null,null]}, sys:s=>J.sys[s]==null?null:J.sys[s]/100,
+  flow:s=>J.flows[s], curt:(a,s)=>J.A[a]?J.A[a].curt[s]:null,
+  gen:(a,s)=>J.A[a]&&J.A[a].gen[s]?J.A[a].gen[s]:null,
+  tier:(a,s)=>+J.tiers[a][s], monthIdx:m, daytype:J.daytype}}
+function norm(o){const t=o.reduce((x,y)=>x+(y||0),0);return t>0?o.map(x=>(x||0)/t):o.map(()=>0)}
+function SRC(){return S.mode==="daily"&&DAY[S.date]?daySrc(DAY[S.date]):typSrc()}
+function ef(){const cc=S.ccShare/100,e=new Array(K).fill(0);e[FI.coal]=S.efCoal;e[FI.oil]=S.efOil;e[FI.thermal_other]=S.efTo;e[FI.lng]=cc*S.efLc+(1-cc)*S.efLs;return e}
+const grp=sh=>GROUPS.map(g=>g.f.reduce((s,f)=>s+sh[FI[f]],0));
+const nfShare=sh=>NONFOSSIL.reduce((s,f)=>s+sh[FI[f]],0);
+function co2(sh,E){let s=0,w=0;for(let k=0;k<K;k++){if(k===FI.unk)continue;s+=sh[k]*E[k];w+=sh[k]}return w>0?s/w:NaN} // intensity of the identified part
+function range(src,fn){const v=src.vars.map(fn).filter(x=>x!=null&&isFinite(x));return v.length?[Math.min(...v),Math.max(...v)]:[NaN,NaN]}
+function area(){const p=GEO.prefs.find(p=>p.pref===S.pref);if(!p)return"03";return p.split.length?p.split[S.sub][1]:p.area}
+
+// ---------------- tooltip ----------------
+const TT=$("tt");
+function showTT(ev,head,rows){clear(TT);const h=document.createElement("div");h.className="h";h.textContent=head;TT.appendChild(h);
+ for(const r of rows){const d=document.createElement("div");d.className="row";const l=document.createElement("span");if(r.c){const k=document.createElement("i");k.className="k";k.style.background=r.c.startsWith("url")?"#9AA3AD":r.c;l.appendChild(k)}l.appendChild(document.createTextNode(r.l));const b=document.createElement("b");b.textContent=r.v;d.appendChild(l);d.appendChild(b);TT.appendChild(d)}
+ TT.style.display="block";const x=Math.min(ev.clientX+14,window.innerWidth-TT.offsetWidth-8),y=Math.min(ev.clientY+14,window.innerHeight-TT.offsetHeight-8);TT.style.left=x+"px";TT.style.top=y+"px"}
+function hideTT(){TT.style.display="none"}
+
+// ---------------- controls ----------------
+function segs(id,key,fn){for(const b of $(id).querySelectorAll("button")){b.onclick=()=>{if(b.disabled)return;fn(b.dataset[key]);for(const x of $(id).querySelectorAll("button"))x.classList.toggle("on",x===b);render()}}}
+function initControls(){
+ const ps=$("pref");for(const p of GEO.prefs){const o=document.createElement("option");o.value=p.pref;o.textContent=p.pref+(p.area==="10"?"（データ未取得）":"");ps.appendChild(o)}
+ const ms=$("month");for(let m=1;m<=12;m++){const o=document.createElement("option");o.value=m;o.textContent=`${m}月`;ms.appendChild(o)}
+ ps.onchange=()=>{S.pref=ps.value;S.sub=0;syncSub();render()};
+ $("sub").onchange=()=>{S.sub=+$("sub").value;render()};
+ ms.onchange=()=>{S.month=+ms.value;render()};
+ segs("dtSeg","d",v=>{S.dt=+v});segs("varSeg","v",v=>{S.v=v});segs("unitSeg","u",v=>{S.unit=v});segs("impSeg","i",v=>{S.imp=+v});
+ for(const b of $("tabs").querySelectorAll("button"))b.onclick=()=>{S.mode=b.dataset.m;for(const x of $("tabs").querySelectorAll("button"))x.classList.toggle("on",x===b);setMode();render()};
+ $("slot").oninput=()=>{S.slot=+$("slot").value;render()};
+ $("certR").oninput=()=>{S.cert=+$("certR").value;render()};
+ $("mRange").onchange=()=>{S.mRange=$("mRange").value;render()};
+ for(const id of ["efCoal","efOil","efLs","efLc","ccShare","efTo","kwh","adder","levy","tax"])$(id).oninput=()=>{const x=parseFloat($(id).value);if(isFinite(x)){S[id]=x;render()}};
+ const dates=IDX.dates.map(d=>d.date);$("date").min=dates[0];$("date").max=dates[dates.length-1];
+ $("date").onchange=()=>goDate($("date").value);
+ $("dPrev").onclick=()=>step(-1);$("dNext").onclick=()=>step(1);
+ let timer=null;$("play").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="▶";return}$("play").textContent="❚❚";timer=setInterval(()=>{S.slot=(S.slot+1)%48;$("slot").value=S.slot;render()},450)};
+ $("reset").onclick=()=>{const keep={mode:S.mode,date:S.date};S=Object.assign({},DEF,keep);syncAll();render()};
+ $("drawerBtn").onclick=()=>{$("sb").classList.add("open");$("closeSb").style.display="inline-block";$("drawerBtn").style.visibility="hidden"};
+ $("closeSb").onclick=()=>{$("sb").classList.remove("open");$("drawerBtn").style.visibility="visible"};
+ syncAll();setMode();
+}
+function step(k){const ds=IDX.dates.map(d=>d.date);let i=ds.indexOf(S.date)+k;i=Math.max(0,Math.min(ds.length-1,i));goDate(ds[i])}
+async function goDate(d){const e=IDX.dates.find(x=>x.date===d);if(!e)return;S.date=d;$("date").value=d;await loadDay(d);
+ const src=SRC();if(src.kind==="day"&&src.lastSlot>=0&&S.slot>src.lastSlot){S.slot=src.lastSlot;$("slot").value=S.slot}
+ S.month=+d.slice(5,7);S.dt=DAY[d].daytype;render()}
+async function loadDay(d){if(DAY[d])return;const r=await fetch(`data/daily/${d}.json`);DAY[d]=await r.json()}
+function syncSub(){const p=GEO.prefs.find(p=>p.pref===S.pref),s=$("sub");clear(s);if(p&&p.split.length){s.disabled=false;p.split.forEach(([l],i)=>{const o=document.createElement("option");o.value=i;o.textContent=l;s.appendChild(o)});s.value=S.sub}else{s.disabled=true;const o=document.createElement("option");o.textContent="—";s.appendChild(o)}}
+function syncAll(){$("pref").value=S.pref;syncSub();$("month").value=S.month;$("slot").value=S.slot;$("certR").value=S.cert;$("mRange").value=S.mRange;
+ for(const id of ["efCoal","efOil","efLs","efLc","ccShare","efTo","kwh","adder","levy","tax"])$(id).value=S[id];
+ for(const [id,key,val] of [["dtSeg","d",String(S.dt)],["varSeg","v",S.v],["unitSeg","u",S.unit],["impSeg","i",String(S.imp)]])for(const b of $(id).querySelectorAll("button"))b.classList.toggle("on",b.dataset[key]===val);
+ if(S.date)$("date").value=S.date}
+function setMode(){document.body.className="m-"+S.mode}
+
+// ---------------- KPIs ----------------
+function kpis(a,src,s){const box=$("kpis");clear(box);const E=ef(),i=AREAS.indexOf(a);
+ const add=(l,v,r)=>{const d=document.createElement("div");d.className="kpi";d.innerHTML=`<div class="l"></div><div class="v">${v}</div><div class="r"></div>`;d.querySelector(".l").textContent=l;d.querySelector(".r").textContent=r;box.appendChild(d)};
+ if(!src.ok(a,s)){const d=document.createElement("div");d.className="kpi";d.style.gridColumn="1/-1";d.innerHTML='<div class="l">この時刻のデータ</div><div class="v" style="font-size:17px"></div><div class="r"></div>';d.querySelector(".v").textContent=noDataMsg(a);box.appendChild(d);return null}
+ const sh=src.sh(a,s,S.v),os=src.osh(a,s,S.v);const nf=nfShare(sh),unk=sh[FI.unk];
+ const [n0,n1]=range(src,v=>nfShare(src.sh(a,s,v)));const ci=co2(sh,E),[c0,c1]=range(src,v=>co2(src.sh(a,s,v),E));
+ const imp=1-os[i];const px=src.px(a,s);const curt=src.curt(a,s);
+ add("非化石比率（物理）",`${fmt(nf*100,1)}<small>%</small>`,src.kind==="typ"?`推定幅 ${fmt(n0*100,1)}–${fmt(n1*100,1)}%`:(unk>0.005?`未確定 ${fmt(unk*100,1)}% を含まず`:(isPre(src,a,s)?"速報（推計補完あり）":"確定データ")));
+ add("CO₂原単位（消費側）",`${fmt(ci)}<small>g/kWh</small>`,src.kind==="typ"?`推定幅 ${fmt(c0)}–${fmt(c1)}`:(isPre(src,a,s)?`速報の誤差目安 ±${errHint(a)} g/kWh`:"確定データ"));
+ add("他エリアで発電された電気",`${fmt(imp*100,1)}<small>%</small>`,src.kind==="typ"?"":"推定潮流ベース");
+ add(src.kind==="typ"?"エリアプライス（平均）":"エリアプライス",`${fmt(px[0],2)}<small>円/kWh</small>`,src.kind==="typ"?`P10–P90 ${fmt(px[1],2)}–${fmt(px[2],2)}`:`システム ${fmt(src.sys(s),2)} 円`);
+ add("再エネ出力制御（太陽光・風力）",`${fmt(curt)}<small>MW</small>`,curt>0?"抑制された出力（平均）":"この時間帯の抑制なし");
+ return {nf,ci,imp}}
+function isPre(src,a,s){if(src.kind!=="day")return false;return AREAS.some(x=>src.tier(x,s)!==1)}
+function errHint(a){const v=VALP&&VALP.areas[a];return v?fmt(v.imputed_co2_abs_err_gkWh_mean,0):"–"}
+function noDataMsg(a){const h=IDX.health[a]||{};const last=(h.last_T1||"").slice(0,16);
+ if(a==="02")return `東北エリアの燃料別の実績は月1回の公開です（約1〜2ヶ月遅れ）。確定データは ${last} まで。速報では需要のみ取得しています。`;
+ if(a==="04")return `中部エリアのこの時刻のデータは未着です（日次の速報は前日分まで、燃料別は月1回）。`;
+ if(a==="01")return `北海道エリアのデータは数日遅れで公開されます。最新は ${last}。`;
+ return `この時刻のデータはまだ公開されていません（最新 ${last}）。`}
+
+// ---------------- map ----------------
+const LON0=128.6,LAT1=45.7,KX=Math.cos(38*Math.PI/180);
+function proj(lon,lat){const s=Math.min(540/((146.2-LON0)*KX),540/(LAT1-30.6));return [10+(lon-LON0)*KX*s,10+(LAT1-lat)*s]}
+function projOk(lon,lat){return [14+(lon-126.6)*KX*34,22+(27.0-lat)*34]}
+function gkey(f){const g=GROUPS.find(g=>g.f.includes(f));return g?g.id:"oil"}
+function mapDraw(a,src,s){const svg=$("map");clear(svg);defs(svg);
+ const ok=src.ok(a,s);const os=ok?src.osh(a,s,S.v):new Array(9).fill(0);const mx=Math.max(...os.filter((_,i)=>AREAS[i]!==a),0.0001);
+ const blend=t=>{const A=[244,246,249],B=[48,163,218];return `rgb(${A.map((x,i)=>Math.round(x+(B[i]-x)*t)).join(",")})`};
+ el("rect",{x:6,y:6,width:132,height:84,fill:"none",stroke:"#C9CFD6","stroke-dasharray":"3 3"},svg);
+ el("text",{x:12,y:84,"font-size":9.5,fill:"#5B6670"},svg,"沖縄（独立系統・未取得）");
+ for(const p of GEO.prefs){const oki=p.area==="10";const nod=!oki&&src.kind==="day"&&!src.ok(p.area,s);
+  for(const ring of p.rings){const pts=ring[0].map(([x,y])=>(oki?projOk(x,y):proj(x,y)).map(v=>v.toFixed(1)).join(",")).join(" ");
+   let fill;if(oki)fill="#E9ECEF";else if(p.area===a)fill="#051C2A";else if(nod)fill="url(#unkHatch)";else{const t=os[AREAS.indexOf(p.area)]/mx;fill=blend(0.08+0.92*Math.sqrt(Math.max(0,t)))}
+   const pg=el("polygon",{points:pts,fill,stroke:"#fff","stroke-width":0.6},svg);
+   pg.addEventListener("pointermove",ev=>{const ai=AREAS.indexOf(p.area);showTT(ev,`${p.pref}（${oki?"沖縄":AJ(p.area)}エリア）`,oki?[{l:"データ",v:"未取得"}]:nod?[{l:"この時刻",v:"データ未着"}]:[{l:`${AJ(a)}の消費に占める割合`,v:fmt(os[ai]*100,1)+"%"}])});
+   pg.addEventListener("pointerleave",hideTT);
+   pg.addEventListener("click",()=>{if(!oki){S.pref=p.pref;S.sub=0;syncAll();render()}})}}
+ const capSum={};for(const pl of GEO.plants){const key=pl.a+"|"+gkey(pl.f);capSum[key]=(capSum[key]||0)+pl.mw}
+ for(const pl of GEO.plants){if(pl.a==="10")continue;const [x,y]=proj(pl.lon,pl.lat);const g=GROUPS.find(g=>g.id===gkey(pl.f));
+  const on=pl.a===a;const ci=el("circle",{cx:x.toFixed(1),cy:y.toFixed(1),r:Math.max(2,Math.sqrt(pl.mw)/9).toFixed(1),fill:g.c,stroke:"#fff","stroke-width":on?1.2:0.6,opacity:on?0.95:0.35},svg);
+  ci.addEventListener("pointermove",ev=>{let est=null;const gen=src.gen(pl.a,s);if(gen){const G=GROUPS.find(q=>q.id===gkey(pl.f));let mw=0;for(const f of G.f)mw+=gen[FI[f]]||0;const cs=capSum[pl.a+"|"+G.id];if(cs)est=Math.min(pl.mw,mw*pl.mw/cs)}
+   showTT(ev,pl.n,[{l:"燃料区分",v:g.ja,c:g.c},{l:"設備容量",v:fmt(pl.mw)+" MW"},{l:"所属エリア",v:AJ(pl.a)},{l:"推計出力（容量按分）",v:est==null?"—":fmt(est)+" MW"},{l:"出典",v:pl.src}])});
+  ci.addEventListener("pointerleave",hideTT)}
+ const fl=src.flow(s,S.v);
+ if(fl){const dd=svg.querySelector("defs");dd.insertAdjacentHTML("beforeend",'<marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#30A3DA"/></marker>');
+  MODEL.lines.forEach((ln,l)=>{const f=fl[l];let [p,q]=[proj(...HUB[ln.from]),proj(...HUB[ln.to])];if(f<0)[p,q]=[q,p];
+   const w=Math.max(1,Math.min(9,Math.abs(f)/600));
+   el("line",{x1:p[0],y1:p[1],x2:q[0]-(q[0]-p[0])*0.12,y2:q[1]-(q[1]-p[1])*0.12,stroke:"#30A3DA","stroke-width":w,"stroke-linecap":"round","marker-end":Math.abs(f)>30?"url(#ar)":"",opacity:.92},svg);
+   const hit=el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"transparent","stroke-width":18},svg);
+   hit.addEventListener("pointermove",ev=>showTT(ev,ln.name+`（${ln.kind}）`,[{l:"推定潮流",v:`${fmt(Math.abs(f))} MW`},{l:"向き",v:f>=0?`${AJ(ln.from)}→${AJ(ln.to)}`:`${AJ(ln.to)}→${AJ(ln.from)}`},{l:"重み（運用容量の目安）",v:fmt(ln.cap)+" MW"}]));
+   hit.addEventListener("pointerleave",hideTT);
+   if(Math.abs(f)>=100)el("text",{x:(p[0]+q[0])/2+4,y:(p[1]+q[1])/2-4,"font-size":9.5,fill:"#051C2A","font-weight":700,"paint-order":"stroke",stroke:"#fff","stroke-width":3},svg,fmt(Math.abs(f)))})}
+ for(const ar of AREAS){const [x,y]=proj(...HUB[ar]);el("text",{x,y:y+14,"text-anchor":"middle","font-size":10.5,"font-weight":700,fill:"#051C2A","paint-order":"stroke",stroke:"#fff","stroke-width":3},svg,AJ(ar))}
+ const lg=$("mapLegend");clear(lg);
+ const item=(bg,txt,round)=>{const sp=document.createElement("span");const i=document.createElement("i");i.style.background=bg;if(round){i.style.borderRadius="50%";i.style.width="10px"}sp.appendChild(i);sp.appendChild(document.createTextNode(txt));lg.appendChild(sp)};
+ for(const g of GROUPS.slice(0,8))item(g.c,g.ja,true);
+ item("#051C2A","選択エリア");item("linear-gradient(90deg,#F4F6F9,#30A3DA)",mx<0.001?"他エリアからの供給なし":`他エリアからの供給割合（0〜${fmt(mx*100,0)}%）`);
+ if(src.kind==="day")item("repeating-linear-gradient(45deg,#EEF0F3 0 3px,#9AA3AD 3px 4px)","データ未着");
+ return os}
+
+// ---------------- bars ----------------
+function hbar(svg,y,label,parts,h=26){el("text",{x:0,y:y-6,"font-size":11,fill:"#060200","font-weight":700},svg,label);let x=0;const W=520;
+ for(const p of parts){const w=p.v*W;if(!(w>0))continue;const r=el("rect",{x:x.toFixed(2),y,width:Math.max(0,w-2).toFixed(2),height:h,fill:p.c},svg);
+  r.addEventListener("pointermove",ev=>showTT(ev,label,[{l:p.l,v:fmt(p.v*100,1)+"%",c:p.c}]));r.addEventListener("pointerleave",hideTT);
+  if(w>38)el("text",{x:x+4,y:y+h/2+4,"font-size":10.5,fill:(p.dark??lum(p.c)<0.5)?"#fff":"#060200","pointer-events":"none"},svg,fmt(p.v*100,0)+"%");x+=w}}
+function lum(h){if(!h.startsWith("#"))return 1;const n=parseInt(h.slice(1),16);return ((n>>16)*0.299+((n>>8)&255)*0.587+(n&255)*0.114)/255}
+function origDraw(a,src,s){const svg=$("orig");clear(svg);if(!src.ok(a,s))return null;const os=src.osh(a,s,S.v);const i=AREAS.indexOf(a);
+ const others=AREAS.map((ar,k)=>[ar,os[k]]).filter(([ar])=>ar!==a).sort((x,y)=>y[1]-x[1]);const cols=["#163E93","#30A3DA","#A6DBF2"];
+ const mk=o=>{const p=[{l:AJ(a)+"（自エリア）",v:o[i],c:"#051C2A"}];others.slice(0,3).forEach(([ar],k)=>p.push({l:AJ(ar),v:o[AREAS.indexOf(ar)],c:cols[k]}));p.push({l:"その他のエリア",v:Math.max(0,1-p.reduce((t,q)=>t+q.v,0)),c:"#C3C8CE"});return p};
+ const parts=mk(os);hbar(svg,22,`選択時刻 ${hhmm(s)}`,parts);
+ const acc=new Array(9).fill(0);let L=0;for(let t=0;t<48;t++){if(!src.ok(a,t))continue;const l=src.load(a,t),o=src.osh(a,t,S.v);o.forEach((x,k)=>acc[k]+=x*l);L+=l}
+ if(L>0)hbar(svg,86,src.kind==="day"&&src.lastSlot<47?`本日これまで（${hhmm(src.lastSlot)}まで、消費量加重）`:"1日平均（消費量加重）",mk(acc.map(x=>x/L)));
+ let x=0;parts.forEach(p=>{el("rect",{x,y:126,width:10,height:9,fill:p.c},svg);el("text",{x:x+13,y:134,"font-size":10.5,fill:"#060200"},svg,p.l);x+=Math.max(60,p.l.length*11+20)});
+ return {own:os[i],top:others[0]}}
+function certDraw(a,src,s){const svg=$("cert");clear(svg);defs(svg);if(!src.ok(a,s))return null;const sh=src.sh(a,s,S.v),g=grp(sh),E=ef(),X=S.cert/100;
+ hbar(svg,22,"物理（実際に届く電気）",GROUPS.map((G,k)=>({l:G.ja,v:g[k],c:G.c,dark:G.id==="nuclear"||G.id==="lng"})));
+ hbar(svg,86,`契約上の表示（証書充当率 ${S.cert}%）`,[{l:"再エネ指定の非化石証書を充当",v:X,c:"url(#certHatch)",dark:false}].concat(GROUPS.map((G,k)=>({l:G.ja,v:g[k]*(1-X),c:G.c,dark:G.id==="nuclear"||G.id==="lng"}))));
+ const loc=co2(sh,E),mkt=(1-X)*loc;el("text",{x:0,y:140,"font-size":11,fill:"#060200"},svg,`CO₂ 物理（ロケーション基準）${fmt(loc)} g/kWh → 証書充当後（簡易マーケット基準）${fmt(mkt)} g/kWh`);
+ const lg=$("certLegend");clear(lg);for(const G of GROUPS){const sp=document.createElement("span");const i=document.createElement("i");i.style.background=G.id==="unk"?"repeating-linear-gradient(45deg,#EEF0F3 0 3px,#9AA3AD 3px 4px)":G.c;sp.appendChild(i);sp.appendChild(document.createTextNode(G.ja));lg.appendChild(sp)}
+ const sp=document.createElement("span");const i=document.createElement("i");i.style.background="repeating-linear-gradient(45deg,#A6DBF2 0 3px,#163E93 3px 4px)";sp.appendChild(i);sp.appendChild(document.createTextNode("証書による再エネ表示"));lg.appendChild(sp);
+ return {nf:nfShare(sh),mkt}}
+
+// ---------------- charts ----------------
+function nice(mx){const raw=mx/5,p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p,st=(n<1.5?1:n<3?2:n<7?5:10)*p;const out=[];for(let v=0;v<=mx+1e-9;v+=st)out.push(+v.toFixed(6));return out}
+function niceMax(x){if(!(x>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(x)));const n=x/p;return [1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(v=>n<=v+1e-9)*p}
+function axes(svg,W,H,m,ymax,yf,ylab,ymin=0){const g=el("g",{class:"axis"},svg),gg=el("g",{class:"grid"},svg);const span=ymax-ymin;
+ for(const t of nice(span).map(v=>v+ymin)){const y=m.t+(H-m.t-m.b)*(1-(t-ymin)/span);el("line",{x1:m.l,x2:W-m.r,y1:y,y2:y},gg);el("text",{x:m.l-6,y:y+3,"text-anchor":"end"},g,yf(t))}
+ for(let h=0;h<=24;h+=3){const x=m.l+(W-m.l-m.r)*(h*2)/48;el("line",{x1:x,x2:x,y1:H-m.b,y2:H-m.b+4},g);el("text",{x,y:H-m.b+15,"text-anchor":"middle"},g,`${h}時`)}
+ el("line",{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b},g);if(ylab)el("text",{x:m.l,y:m.t-8,"font-size":10,fill:"#5B6670"},svg,ylab)}
+function crosshair(svg,W,H,m,onHover){const r=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"},svg);const ln=el("line",{y1:m.t,y2:H-m.b,stroke:"#060200","stroke-width":1,"stroke-dasharray":"2 2",opacity:0},svg);
+ const toS=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return Math.max(0,Math.min(47,Math.round((q.x-m.l)/((W-m.l-m.r)/48)-0.5)))};
+ r.addEventListener("pointermove",ev=>{const s=toS(ev);const x=m.l+(W-m.l-m.r)*(s+0.5)/48;ln.setAttribute("x1",x);ln.setAttribute("x2",x);ln.setAttribute("opacity",.6);onHover(ev,s)});
+ r.addEventListener("pointerleave",()=>{ln.setAttribute("opacity",0);hideTT()});
+ r.addEventListener("click",ev=>{S.slot=toS(ev);$("slot").value=S.slot;render()})}
+function selLine(svg,W,H,m){const x=m.l+(W-m.l-m.r)*(S.slot+0.5)/48;el("line",{x1:x,x2:x,y1:m.t,y2:H-m.b,stroke:"#051C2A","stroke-width":1.5},svg);el("text",{x:x+3,y:m.t+9,"font-size":10,fill:"#051C2A","font-weight":700},svg,hhmm(S.slot))}
+function path(X,Y,vals){let p="",pen=false;vals.forEach((v,s)=>{if(v==null||!isFinite(v)){pen=false;return}p+=(pen?"L":"M")+X(s).toFixed(1)+","+Y(v).toFixed(1);pen=true});return p}
+
+function stackDraw(a,src){const svg=$("stack");clear(svg);defs(svg);const W=760,H=270,m={l:52,r:110,t:22,b:26};
+ const rows=[];for(let s=0;s<48;s++){if(!src.ok(a,s)){rows.push(null);continue}const g=grp(src.sh(a,s,S.v)),L=src.load(a,s);rows.push(S.unit==="mw"?g.map(x=>x*L):g.map(x=>x*100))}
+ const okS=rows.map((r,s)=>r?s:-1).filter(s=>s>=0);if(!okS.length){el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":13,fill:"#5B6670"},svg,noDataMsg(a).slice(0,60));return null}
+ const tot=rows.map(r=>r?r.reduce((x,y)=>x+y,0):0);const ymax=S.unit==="mw"?niceMax(Math.max(...tot)*1.05):100;
+ axes(svg,W,H,m,ymax,S.unit==="mw"?(v=>fmt(v)):(v=>v+"%"),S.unit==="mw"?"MW（30分平均）":"構成比");
+ const X=s=>m.l+(W-m.l-m.r)*(s+0.5)/48,Y=v=>m.t+(H-m.t-m.b)*(1-v/ymax);
+ const s0=okS[0],s1=okS[okS.length-1];const base=new Array(48).fill(0);
+ GROUPS.forEach((G,k)=>{const top=base.map((b,s)=>b+(rows[s]?rows[s][k]:0));if(Math.max(...top.map((t,s)=>t-base[s]))<=0){return}
+  let p="";for(let s=s0;s<=s1;s++)p+=(s===s0?"M":"L")+X(s).toFixed(1)+","+Y(top[s]).toFixed(1);for(let s=s1;s>=s0;s--)p+="L"+X(s).toFixed(1)+","+Y(base[s]).toFixed(1);
+  el("path",{d:p+"Z",fill:G.c,stroke:"#fff","stroke-width":1.2,"stroke-linejoin":"round"},svg);
+  const mid=(top[s1]+base[s1])/2,th=Y(base[s1])-Y(top[s1]);if(th>9)el("text",{x:Math.min(X(s1),W-m.r)+6,y:Y(mid)+3.5,"font-size":10.5,fill:"#060200"},svg,G.s||G.ja);
+  for(let s=0;s<48;s++)base[s]=top[s]});
+ selLine(svg,W,H,m);
+ crosshair(svg,W,H,m,(ev,s)=>{const r=rows[s];if(!r){showTT(ev,hhmm(s),[{l:"データ",v:"未着"}]);return}const t=tot[s];showTT(ev,`${AJ(a)} ${hhmm(s)}–${hhmm((s+1)%48)}`,GROUPS.map((G,k)=>({l:G.ja,v:S.unit==="mw"?`${fmt(r[k])} MW（${fmt(r[k]/t*100,1)}%）`:`${fmt(r[k],1)}%`,c:G.c})).filter(x=>!x.v.startsWith("0 MW")&&x.v!=="0.0%").reverse())});
+ const lg=$("stackLegend");clear(lg);for(const G of GROUPS){if(G.id==="unk"&&src.kind==="typ")continue;const sp=document.createElement("span");const i=document.createElement("i");i.style.background=G.id==="unk"?"repeating-linear-gradient(45deg,#EEF0F3 0 3px,#9AA3AD 3px 4px)":G.c;i.style.outline="1px solid #E1E7F2";sp.appendChild(i);sp.appendChild(document.createTextNode(G.ja));lg.appendChild(sp)}
+ let L=0,nfw=0,sp=-1,ss=0;for(const s of okS){const sh=src.sh(a,s,S.v),l=src.load(a,s);L+=l;nfw+=nfShare(sh)*l;if(sh[FI.solar]>sp){sp=sh[FI.solar];ss=s}}
+ return {nfDay:nfw/L,solarPeak:sp,solarS:ss,last:s1}}
+
+function co2Draw(a,src){const svg=$("co2");clear(svg);const W=520,H=230,m={l:44,r:14,t:20,b:26},E=ef();
+ const v=[],lo=[],hi=[],loc=[];for(let s=0;s<48;s++){if(!src.ok(a,s)){v.push(null);lo.push(null);hi.push(null);loc.push(null);continue}
+  v.push(co2(src.sh(a,s,S.v),E));const r=range(src,vv=>co2(src.sh(a,s,vv),E));lo.push(r[0]);hi.push(r[1]);
+  const g=src.gen(a,s);if(g){let t=0,e=0;for(let k=0;k<K;k++){if(k===FI.unk)continue;t+=g[k];e+=g[k]*E[k]}loc.push(t>0?e/t:null)}else loc.push(null)}
+ const all=[...hi,...loc].filter(x=>x!=null&&isFinite(x));if(!all.length)return null;const ymax=niceMax(Math.max(...all)*1.1);axes(svg,W,H,m,ymax,x=>fmt(x),"g-CO₂/kWh");
+ const X=s=>m.l+(W-m.l-m.r)*(s+0.5)/48,Y=y=>m.t+(H-m.t-m.b)*(1-y/ymax);
+ if(src.kind==="typ"){let p="";for(let s=0;s<48;s++)p+=(s?"L":"M")+X(s)+","+Y(hi[s]);for(let s=47;s>=0;s--)p+="L"+X(s)+","+Y(lo[s]);el("path",{d:p+"Z",fill:"#A6DBF2",opacity:.6},svg)}
+ el("path",{d:path(X,Y,v),fill:"none",stroke:"#163E93","stroke-width":2},svg);
+ el("path",{d:path(X,Y,loc),fill:"none",stroke:"#7A828C","stroke-width":2,"stroke-dasharray":"5 3"},svg);
+ const lastS=v.map((x,s)=>x!=null?s:-1).filter(s=>s>=0).pop();
+ el("text",{x:X(lastS)-2,y:Y(v[lastS])-6,"text-anchor":"end","font-size":10.5,fill:"#060200"},svg,"消費側（トレース後）");
+ if(loc[lastS]!=null)el("text",{x:X(lastS)-2,y:Y(loc[lastS])+14,"text-anchor":"end","font-size":10.5,fill:"#5B6670"},svg,"エリア内発電のみ");
+ selLine(svg,W,H,m);
+ crosshair(svg,W,H,m,(ev,s)=>showTT(ev,hhmm(s),v[s]==null?[{l:"データ",v:"未着"}]:[{l:"消費側",v:fmt(v[s])+" g/kWh",c:"#163E93"}].concat(src.kind==="typ"?[{l:"推定幅（3方式）",v:`${fmt(lo[s])}–${fmt(hi[s])}`}]:[]).concat([{l:"エリア内発電のみ",v:fmt(loc[s])+" g/kWh",c:"#7A828C"}])));
+ let L=0,w=0,mn=1e9,ms=0;for(let s=0;s<48;s++){if(v[s]==null)continue;const l=src.load(a,s);L+=l;w+=v[s]*l;if(v[s]<mn){mn=v[s];ms=s}}return {day:w/L,min:mn,minS:ms}}
+
+function priceDraw(a,src){const svg=$("price");clear(svg);const W=520,H=230,m={l:44,r:14,t:20,b:26};
+ const typ=typSrc();const tm=src.monthIdx,td=src.daytype;const band=[];for(let s=0;s<48;s++){const c=cell(tm,td,s);band.push(MODEL.A[a].px[c].map(x=>x/100))}
+ const p=[],sy=[];for(let s=0;s<48;s++){p.push(src.px(a,s)[0]);sy.push(src.sys(s))}
+ const vals=[...band.map(b=>b[2]),...p,...sy].filter(x=>x!=null&&isFinite(x));if(!vals.length)return null;
+ const ymax=niceMax(Math.max(...vals)*1.08);axes(svg,W,H,m,ymax,x=>fmt(x,0),"円/kWh（税抜）");
+ const X=s=>m.l+(W-m.l-m.r)*(s+0.5)/48,Y=y=>m.t+(H-m.t-m.b)*(1-y/ymax);
+ let q="";for(let s=0;s<48;s++)q+=(s?"L":"M")+X(s)+","+Y(band[s][2]);for(let s=47;s>=0;s--)q+="L"+X(s)+","+Y(Math.max(0,band[s][1]));el("path",{d:q+"Z",fill:"#A6DBF2",opacity:.55},svg);
+ if(src.kind==="day")el("path",{d:path(X,Y,band.map(b=>b[0])),fill:"none",stroke:"#30A3DA","stroke-width":1.5},svg);
+ el("path",{d:path(X,Y,p),fill:"none",stroke:"#051C2A","stroke-width":2},svg);
+ el("path",{d:path(X,Y,sy),fill:"none",stroke:"#7A828C","stroke-width":1.5,"stroke-dasharray":"4 3"},svg);
+ selLine(svg,W,H,m);
+ crosshair(svg,W,H,m,(ev,s)=>showTT(ev,`${AJ(a)} ${hhmm(s)}`,[{l:src.kind==="day"?"この日":"平均",v:fmt(p[s],2)+" 円",c:"#051C2A"},{l:`典型日（${tm+1}月・${td?"土日祝":"平日"}）P10–P90`,v:`${fmt(band[s][1],2)}–${fmt(band[s][2],2)}`,c:"#A6DBF2"},{l:"システムプライス",v:fmt(sy[s],2)+" 円",c:"#7A828C"}]));
+ let L=0,w=0,mx=-1,mxS=0,mn=1e9,mnS=0;for(let s=0;s<48;s++){if(p[s]==null)continue;const l=typ.dem(a,s)||1;L+=l;w+=p[s]*l;if(p[s]>mx){mx=p[s];mxS=s}if(p[s]<mn){mn=p[s];mnS=s}}
+ return {dw:w/L,mx,mxS,mn,mnS}}
+
+function billDraw(a,src){const box=$("bill");clear(box);let whl,label;
+ if(src.kind==="day"){const ym=S.date.slice(0,7);const days=MKT.daily.filter(d=>d.date.startsWith(ym));whl=days.reduce((t,d)=>t+d.A[a].base,0)/days.length;label=`${ym}の実績（${days.length}日分、ベース単純平均）`}
+ else{const mm=S.month-1;let L=0,w=0;for(const d of [0,1]){const n=MODEL.cells_n[mm][d][0];for(let s=0;s<48;s++){const c=cell(mm,d,s),l=MODEL.A[a].dem[c]*n;L+=l;w+=MODEL.A[a].px[c][0]/100*l}}whl=w/L;label=`${S.month}月の典型日（需要加重）`}
+ const t=1+S.tax/100;const unit=(whl+S.adder)*t+S.levy;const rows=[[`卸電力部分（${label}）`,whl*t],["加算額（入力値）",S.adder*t],["再エネ賦課金",S.levy]];
+ const tb=document.createElement("table");tb.innerHTML="<thead><tr><th>内訳（税込）</th><th>円/kWh</th><th>月額（円）</th><th>構成比</th></tr></thead>";const tbody=document.createElement("tbody");
+ for(const [l,v] of rows.concat([[`合計（${S.kwh} kWh/月）`,unit]])){const tr=document.createElement("tr");[l,fmt(v,2),fmt(v*S.kwh),fmt(v/unit*100,1)+"%"].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.appendChild(td)});tbody.appendChild(tr)}
+ tbody.lastChild.style.fontWeight="700";tb.appendChild(tbody);box.appendChild(tb);
+ if(S.adder===0){const f=document.createElement("div");f.className="flag";f.textContent="加算額が0のため、合計は託送料金・小売費用を含まない下限値です。契約書の加算額を右のパネルで入力すると、実際の請求に近づきます。";box.appendChild(f)}
+ return {whl,unit}}
+
+function annualDraw(a){const r=MODEL.A[a].annual;const gt=r.gen_TWh.reduce((x,y)=>x+y,0);const box=$("annual");clear(box);const E=ef();
+ const pad=arr=>{const o=new Array(K).fill(0);arr.forEach((x,k)=>o[k]=x);return o};
+ const tb=document.createElement("table");tb.innerHTML="<thead><tr><th>電源区分</th><th>エリア内発電 TWh</th><th>発電側 構成比</th><th>消費側 構成比（容量重み）</th><th>消費側 3方式の幅</th></tr></thead>";const tbody=document.createElement("tbody");
+ GROUPS.slice(0,8).forEach((G,k)=>{const gen=G.f.reduce((s,f)=>s+(r.gen_TWh[FI[f]]||0),0);const vals=VARS.map(v=>grp(pad(r.cons_share[v]))[k]);const tr=document.createElement("tr");
+  const c0=document.createElement("td");const i=document.createElement("i");i.style.cssText=`display:inline-block;width:10px;height:10px;margin-right:6px;background:${G.c};outline:1px solid #E1E7F2`;c0.appendChild(i);c0.appendChild(document.createTextNode(G.ja));tr.appendChild(c0);
+  [fmt(gen,2),fmt(gen/gt*100,1)+"%",fmt(vals[0]*100,1)+"%",`${fmt(Math.min(...vals)*100,1)}–${fmt(Math.max(...vals)*100,1)}%`].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.appendChild(td)});tbody.appendChild(tr)});
+ const ci=VARS.map(v=>co2(pad(r.cons_share[v]),E));let ge=0;r.gen_TWh.forEach((x,k)=>ge+=x*E[k]);const os=VARS.map(v=>r.orig_share[v][AREAS.indexOf(a)]);
+ for(const row of [["CO₂原単位 g/kWh",fmt(ge/gt),"",fmt(ci[0]),`${fmt(Math.min(...ci))}–${fmt(Math.max(...ci))}`],["自エリアで発電された電気の割合","","",fmt(os[0]*100,1)+"%",`${fmt(Math.min(...os)*100,1)}–${fmt(Math.max(...os)*100,1)}%`],["エリア需要 TWh / 卸価格 単純平均・需要加重（円/kWh）",fmt(r.demand_TWh,1),"",`${fmt(r.price_mean,2)} / ${fmt(r.price_dw,2)}`,""]]){const tr=document.createElement("tr");tr.style.background="#F4F6F9";row.forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.appendChild(td)});tbody.appendChild(tr)}
+ tb.appendChild(tbody);box.appendChild(tb);return {ci:ci[0],own:os[0]}}
+
+// ---------------- market ----------------
+function mDaily(){const n=+S.mRange;return MKT.daily.slice(-Math.min(n,MKT.daily.length))}
+function tsChart(svg,series,opt){clear(svg);const W=+svg.getAttribute("viewBox").split(" ")[2],H=+svg.getAttribute("viewBox").split(" ")[3],m={l:46,r:opt.r||14,t:20,b:28};
+ const n=series[0].v.length;const vals=series.flatMap(s=>s.v).filter(x=>x!=null&&isFinite(x));if(!vals.length)return;
+ let ymin=Math.min(0,...vals),ymax=niceMax(Math.max(...vals)*1.08);if(ymin<0)ymin=-niceMax(-ymin*1.08);
+ const g=el("g",{class:"axis"},svg),gg=el("g",{class:"grid"},svg);const span=ymax-ymin;const st=nice(span)[1]-nice(span)[0];
+ for(let t=Math.ceil(ymin/st)*st;t<=ymax+1e-9;t+=st){const y=m.t+(H-m.t-m.b)*(1-(t-ymin)/span);el("line",{x1:m.l,x2:W-m.r,y1:y,y2:y},gg);el("text",{x:m.l-6,y:y+3,"text-anchor":"end"},g,fmt(t,opt.dec||0))}
+ const X=i=>m.l+(W-m.l-m.r)*(i+0.5)/n,Y=v=>m.t+(H-m.t-m.b)*(1-(v-ymin)/span);
+ const lab=opt.labels;const every=Math.max(1,Math.ceil(n/8));for(let i=0;i<n;i+=every){el("text",{x:X(i),y:H-m.b+15,"text-anchor":"middle"},g,lab[i])}
+ el("line",{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:"#C9CFD6"},svg);if(opt.ylab)el("text",{x:m.l,y:m.t-8,"font-size":10,fill:"#5B6670"},svg,opt.ylab);
+ const labs=[];for(const s of series){if(s.bar){const bw=Math.max(1,(W-m.l-m.r)/n-2);s.v.forEach((v,i)=>{if(v==null)return;el("rect",{x:X(i)-bw/2,y:Math.min(Y(v),Y(0)),width:bw,height:Math.abs(Y(v)-Y(0)),fill:s.c},svg)})}
+  else el("path",{d:path(X,Y,s.v),fill:"none",stroke:s.c,"stroke-width":s.w||2,"stroke-dasharray":s.dash||""},svg);
+  if(s.label){const li=s.v.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();if(li!=null&&li>=0)labs.push({x:X(li)+4,y:Y(s.v[li])+3,t:s.label})}}
+ labs.sort((p,q)=>p.y-q.y);for(let i=1;i<labs.length;i++)if(Math.abs(labs[i].x-labs[i-1].x)<40&&labs[i].y-labs[i-1].y<12)labs[i].y=labs[i-1].y+12;
+ for(const L of labs)el("text",{x:L.x,y:L.y,"font-size":10.5,fill:"#060200","paint-order":"stroke",stroke:"#fff","stroke-width":3},svg,L.t);
+ const hr=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"},svg);
+ hr.addEventListener("pointermove",ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());const i=Math.max(0,Math.min(n-1,Math.round((q.x-m.l)/((W-m.l-m.r)/n)-0.5)));
+  showTT(ev,opt.tip?opt.tip(i):lab[i],series.map(s=>({l:s.name,v:s.v[i]==null?"–":fmt(s.v[i],2),c:s.c})))});hr.addEventListener("pointerleave",hideTT)}
+function marketDraw(a){const D=MKT.daily;const today=IDX.dates.filter(d=>d.status!=="price_only").map(d=>d.date).pop()||D[D.length-1].date;
+ const td=D.find(d=>d.date===today),tm=D.find(d=>d.date>today);
+ $("mt1").textContent=`${today}${tm?` と翌日 ${tm.date}`:""}：東京 ${fmt(td.A["03"].base,1)}円・関西 ${fmt(td.A["06"].base,1)}円（ベース）${tm?`→ 翌日 ${fmt(tm.A["03"].base,1)}円・${fmt(tm.A["06"].base,1)}円`:""}`;
+ const box=$("mtab");clear(box);const tb=document.createElement("table");
+ tb.innerHTML=`<thead><tr><th>エリア</th><th>今日 ベース</th><th>今日 日中</th><th>最安〜最高</th><th>0.01円コマ</th><th>分断コマ</th>${tm?"<th>翌日 ベース</th><th>翌日 日中</th><th>前日比</th>":""}</tr></thead>`;
+ const tbody=document.createElement("tbody");for(const ar of AREAS){const x=td.A[ar],y=tm?tm.A[ar]:null;const tr=document.createElement("tr");if(ar===a)tr.style.background="#F4F6F9";
+  [AJ(ar),fmt(x.base,2),fmt(x.peak,2),`${fmt(x.min,2)}〜${fmt(x.max,2)}`,String(x.floor_slots),String(x.split_slots)].concat(y?[fmt(y.base,2),fmt(y.peak,2),(y.base-x.base>=0?"+":"")+fmt(y.base-x.base,2)]:[]).forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.appendChild(c)});tbody.appendChild(tr)}
+ const trS=document.createElement("tr");trS.style.fontWeight="700";["システム",fmt(td.sys_base,2),fmt(td.sys_peak,2),"","",""].concat(tm?[fmt(tm.sys_base,2),fmt(tm.sys_peak,2),(tm.sys_base-td.sys_base>=0?"+":"")+fmt(tm.sys_base-td.sys_base,2)]:[]).forEach(v=>{const c=document.createElement("td");c.textContent=v;trS.appendChild(c)});tbody.appendChild(trS);tb.appendChild(tbody);box.appendChild(tb);
+ // intraday chart for selected area: today vs tomorrow
+ const drawDay=async()=>{await loadDay(today);if(tm)await loadDay(tm.date);const J=DAY[today],J2=tm?DAY[tm.date]:null;const svg=$("mday");
+  tsChart(svg,[{name:`${AJ(a)} ${today}`,v:J.px[a].map(x=>x==null?null:x/100),c:"#051C2A",label:"今日"},{name:`${AJ(a)} ${tm?tm.date:""}`,v:J2?J2.px[a].map(x=>x==null?null:x/100):new Array(48).fill(null),c:"#30A3DA",label:J2?"翌日":null},{name:"時間前市場（全国平均） 今日",v:J.intraday.map(x=>x==null?null:x/100),c:"#7A828C",dash:"4 3",w:1.5}],{labels:Array.from({length:48},(_,s)=>hhmm(s)),ylab:"円/kWh（税抜）",dec:0,r:40});
+  const lg=$("mdayLegend");lg.innerHTML="";[["#051C2A",`${AJ(a)} 今日`],["#30A3DA",`${AJ(a)} 翌日`],["#7A828C","時間前市場（全国、今日）"]].forEach(([c,t])=>{const sp=document.createElement("span");const i=document.createElement("i");i.style.background=c;i.style.height="3px";sp.appendChild(i);sp.appendChild(document.createTextNode(t));lg.appendChild(sp)})};
+ drawDay();
+ // monthly realized
+ const M=MKT.monthly;const lb=M.map(x=>x.month.slice(2).replace("-","/")+(x.complete?"":"*"));
+ tsChart($("mmon"),[{name:"東 ベース",v:M.map(x=>x.east_base),c:"#051C2A",label:"東"},{name:"西 ベース",v:M.map(x=>x.west_base),c:"#30A3DA",label:"西"},{name:"中部 ベース",v:M.map(x=>x.chubu_base),c:"#7A828C",dash:"4 3",label:"中部"},{name:"東 日中",v:M.map(x=>x.east_peak),c:"#163E93",w:1.2,dash:"2 2"},{name:"西 日中",v:M.map(x=>x.west_peak),c:"#A6DBF2",w:1.2,dash:"2 2"}],{labels:lb,ylab:"円/kWh（税抜）",dec:0,r:40});
+ const ml=$("mmonLegend");ml.innerHTML="";[["#051C2A","東 ベース"],["#30A3DA","西 ベース"],["#7A828C","中部 ベース"],["#163E93","東 日中（平日）"],["#A6DBF2","西 日中（平日）"]].forEach(([c,t])=>{const sp=document.createElement("span");const i=document.createElement("i");i.style.background=c;i.style.height="3px";sp.appendChild(i);sp.appendChild(document.createTextNode(t));ml.appendChild(sp)});
+ const cur=M[M.length-1];$("mt2").textContent=`先物の原資産（月次実現値）：${cur.month} 月初来 東ベース ${fmt(cur.east_base,2)}円、西ベース ${fmt(cur.west_base,2)}円（${cur.through}まで）`;
+ const mt=$("mmonTab");clear(mt);const t2=document.createElement("table");t2.innerHTML="<thead><tr><th>月</th><th>東 ベース</th><th>西 ベース</th><th>中部 ベース</th><th>東 日中</th><th>西 日中</th><th>システム</th><th>状態</th></tr></thead>";const b2=document.createElement("tbody");
+ M.slice().reverse().forEach(x=>{const tr=document.createElement("tr");[x.month,fmt(x.east_base,2),fmt(x.west_base,2),fmt(x.chubu_base,2),fmt(x.east_peak,2),fmt(x.west_peak,2),fmt(x.sys_base,2),x.complete?"確定":`${x.through}まで`].forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.appendChild(c)});b2.appendChild(tr)});t2.appendChild(b2);mt.appendChild(t2);
+ $("futNote").textContent="電力先物（TOCOM・EEX）の清算値段そのものは掲載していません。取引所データの外部配信は有料ライセンス（JSCC 外部配信 月額10万円・税抜）の対象のためです。上の表は先物が最終的に決済される原資産（JEPXスポットの月平均）を同じ定義で再現したもので、ライセンス取得後に先物の価格曲線を重ねられる設計になっています。";
+ const R=mDaily();const lab=R.map(d=>d.date.slice(5).replace("-","/"));
+ const ew=R.map(d=>d.A["03"].base-d.A["06"].base);const avg=ew.reduce((x,y)=>x+y,0)/ew.length;
+ $("mt3").textContent=`東西値差：直近${R.length}日の平均 ${avg>=0?"+":""}${fmt(avg,2)}円/kWh（東が${avg>=0?"高い":"安い"}）`;
+ tsChart($("mew"),[{name:"東−西（ベース）",v:ew,c:"#163E93",bar:true}],{labels:lab,ylab:"円/kWh",dec:0,tip:i=>R[i].date});
+ const ia=R.map(d=>d.intra_avg),sb=R.map(d=>d.sys_base);const v=R.filter(d=>d.intra_avg!=null);const pr=v.reduce((t,d)=>t+(d.intra_avg-d.sys_base),0)/Math.max(1,v.length);
+ $("mt4").textContent=`時間前市場はスポットより平均 ${pr>=0?"+":""}${fmt(pr,2)}円/kWh（直近${R.length}日）`;
+ tsChart($("mintra"),[{name:"時間前（加重平均）",v:ia,c:"#051C2A",label:"時間前"},{name:"スポット システム",v:sb,c:"#30A3DA",dash:"4 3",label:"スポット"}],{labels:lab,ylab:"円/kWh（税抜）",dec:0,tip:i=>R[i].date,r:50});
+}
+
+// ---------------- method ----------------
+function methodDraw(){const box=$("method");const v=VAL,vp=VALP;const ok=b=>b?'<span class="ok">合格</span>':'<span class="ng">不合格</span>';
+ const j=v.V1_jepx_vs_egc;const jr=j.rows.map(r=>`<tr><td>${esc(r.area)}</td><td>${r.computed.toFixed(3)}</td><td>${r.published.toFixed(2)}</td><td>${r.diff>=0?"+":""}${r.diff.toFixed(4)}</td></tr>`).join("");
+ const ab=Object.entries(v.V2_balance_identity).map(([a,x])=>`<tr><td>${esc(AJ(a))}</td><td>${x.abs_resid_p99_MW.toFixed(1)}</td><td>${fmt(v.V4_structural_uncertainty_TV_pp.minnorm_vs_capw[a],2)}</td><td>${fmt(v.V4_structural_uncertainty_TV_pp.noloopdc_vs_capw[a],2)}</td></tr>`).join("");
+ const pr=Object.entries(vp.areas).map(([a,x])=>`<tr><td>${esc(AJ(a))}</td><td>${fmt(x.unk_share_pp_mean,1)}</td><td>${fmt(x.imputed_TV_pp_mean,2)}（${fmt(x.imputed_TV_pp_p95,2)}）</td><td>${fmt(x.imputed_co2_abs_err_gkWh_mean,1)}（${fmt(x.imputed_co2_abs_err_gkWh_p95,1)}）</td><td>${fmt(x.imputed_nonfossil_abs_err_pp_mean,2)}</td></tr>`).join("");
+ const h=IDX.health;const hr=AREAS.map(a=>`<tr><td>${esc(AJ(a))}</td><td>${esc((h[a].last_T1||"").slice(0,16))}</td><td>${esc((h[a].last_T2||h[a].last_T3||"").slice(0,16))}</td></tr>`).join("");
+ const man=Object.entries(MAN.files).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${(x.bytes/1024).toFixed(0)} KB</td><td style="font-family:monospace;font-size:10.5px">${esc(x.sha256.slice(0,16))}…</td></tr>`).join("");
+ box.innerHTML=`
+<h3>A. モデル</h3>
+<ol>
+<li><b>入力</b>：送配電9社の「エリア需給実績」（30分平均MW、電源13区分＋連系線＋揚水・蓄電池）、中部の日次「系統の需給に関する情報」、東北の時間別需要、JEPXのスポット・時間前市場。文字コード、引用符、改行コード（CRのみのファイルあり）、時刻表記、連系線の符号の違いはファイルごとに自動判定して統一しています。必須列が欠けたファイルは取り込まずに報告します（形式変化の検知）。</li>
+<li><b>連系線潮流</b>：収支が分かっているエリアの式だけを使い、<code>Σ f²/容量</code> が最小になる解を求めます（<code>f = W B_Kᵀ (B_K W B_Kᵀ)⁺ p_K</code>）。データ未着のエリアの出入りは、この解から逆算します。</li>
+<li><b>比例配分トレーシング</b>（Bialek, 1996）で、消費側の電源構成と発電エリアを求めます。</li>
+<li><b>データの段階</b>：T1＝燃料別の実績、T2＝中部の需要・総発電・風力＋太陽光、T3＝東北の需要のみ、T0＝未着（需要は典型日で代用）。未着エリアから流れ込む電気は「未確定」とし、既定では同じエリアの典型日（前年同月・同日種別・同時刻）の発電構成で補完します。9エリアすべてが48コマT1になった日が「確定」です。</li>
+<li><b>典型日</b>：全9エリアがそろった直近12ヶ月（${esc(MODEL.meta.period.join("〜"))}）。月×日種別×30分の消費量加重平均で、潮流推定は3方式。</li>
+</ol>
+<h3>B. 検証</h3>
+<p>V1 JEPX処理の外部照合：${ok(j.pass)}　最大誤差 ${j.max_abs_diff} 円/kWh（監視等委の公表値、2024年度）</p>
+<div class="scroll"><table><thead><tr><th>エリア</th><th>本モデル</th><th>公表値</th><th>差</th></tr></thead><tbody>${jr}</tbody></table></div>
+<p style="margin-top:10px">V2 需給の恒等式／V4 潮流推定方式による構造的不確実性（総変動距離の平均、pp）</p>
+<div class="scroll"><table><thead><tr><th>エリア</th><th>|残差| P99 (MW)</th><th>最小ノルム vs 容量重み</th><th>ループ内DC=0 vs 容量重み</th></tr></thead><tbody>${ab}</tbody></table></div>
+<p style="margin-top:10px">V7 速報の精度（アウトオブサンプル）：確定済みの12ヶ月（${fmt(vp.n_slots)}コマ）で、北海道＝未着、東北＝需要のみ、中部＝T2 に落として速報を再計算し、確定値と比べました。補完には前月の典型日を使っています（テスト月を含まない）。カッコ内はP95。</p>
+<div class="scroll"><table><thead><tr><th>表示エリア</th><th>補完前の未確定 %</th><th>補完後の構成の差 pp</th><th>補完後のCO₂誤差 g/kWh</th><th>非化石比率の誤差 pp</th></tr></thead><tbody>${pr}</tbody></table></div>
+<p>V3 連系線の全国収支：平均 ${fmt(v.V3_network_closure_MW.mean,1)} MW（総流量 ${fmt(v.V3_network_closure_MW.mean_gross_abs)} MW に対して）。V6 典型日モデルの決定性：SHA-256 <code>${esc(v.V6_model_sha256.slice(0,24))}…</code>。</p>
+<h3>C. データの鮮度（最新の取得分）</h3>
+<div class="scroll"><table><thead><tr><th>エリア</th><th>燃料別実績（T1）</th><th>速報（T2/T3）</th></tr></thead><tbody>${hr}</tbody></table></div>
+<p>JEPXスポット：${esc((h.jepx_spot_last||"").slice(0,16))}まで（翌日分は毎日10時ごろ）。</p>
+<h3>D. 限界</h3>
+<div class="flag"><b>1.</b> 連系線ごとの潮流は推定値です（実測値は利用規約への同意が必要なため使っていません）。ループの割り振り次第で北陸・中国の構成が平均1〜4pp動きます。</div>
+<div class="flag"><b>2.</b> 完全混合の仮定は配分上の取り決めで、物理的な電気の行き先を示すものではありません。</div>
+<div class="flag"><b>3.</b> 速報は、データ未着エリアの発電構成を典型日で補完した推計です。東京・中部の誤差は上の表のとおりです。</div>
+<div class="flag"><b>4.</b> 発電所レイヤーは参考表示（GPPD・Wikidata、2019〜2021年頃の情報）。原子力のみ個別に確認しています。</div>
+<div class="flag"><b>5.</b> 沖縄は自動取得が拒否される（HTTP 403）ため対象外です。</div>
+<div class="flag"><b>6.</b> 電力先物の価格は掲載していません（取引所データの外部配信は有料ライセンスの対象）。</div>
+<div class="flag"><b>7.</b> 家庭の時間パターンはエリア需要で代用、LNGの複合比率と「火力その他」の係数は仮定値、入力は都道府県単位です。</div>
+<h3>E. 出典と再現</h3>
+<p>出典：北海道・東北・東京・中部・北陸・関西・中国・四国・九州の各一般送配電事業者、一般社団法人日本卸電力取引所（JEPX）、電力・ガス取引監視等委員会、電力広域的運営推進機関、経済産業省、電力中央研究所、WRI、Wikidata、dataofjapan/land。Bialek, J. (1996) IEE Proc.–Gener. Transm. Distrib. 143(4).</p>
+<p>コードと生データ（SHA-256付き）はGitHubリポジトリ naohiro701/japan-power-trace にあります。GitHub Actionsが毎時、取得→正規化→トレーシング→検証→公開の順に実行します。</p>
+<details><summary>入力ファイルとハッシュ（${Object.keys(MAN.files).length}件）</summary><div class="scroll"><table><thead><tr><th>ファイル</th><th>サイズ</th><th>SHA-256</th></tr></thead><tbody>${man}</tbody></table></div></details>`}
+
+// ---------------- render ----------------
+function render(){
+ $("tlabel").textContent=hhmm(S.slot);$("certv").textContent=S.cert+"%";
+ const a=area();const p=GEO.prefs.find(p=>p.pref===S.pref);
+ badges();
+ if(S.mode==="market"){marketDraw(a);return}
+ if(p&&p.area==="10"&&!p.split.length){showOkinawa();return}
+ const src=SRC();const s=S.slot;
+ const k=kpis(a,src,s);const os=mapDraw(a,src,s);const o=origDraw(a,src,s);const ce=certDraw(a,src,s);const st=stackDraw(a,src);const cc=co2Draw(a,src);const pr=priceDraw(a,src);const b=billDraw(a,src);const an=annualDraw(a);
+ const when=src.kind==="day"?`${S.date.slice(5).replace("-","/")}`:`${S.month}月${S.dt?"土日祝":"平日"}`;
+ if(o){$("t1").textContent=(1-o.own)<0.005?`${when} ${hhmm(s)}、${AJ(a)}エリアはほぼ全量を自エリアで発電`:`${when} ${hhmm(s)}、${AJ(a)}エリアで消費される電気のうち${fmt((1-o.own)*100,0)}%は他エリアで発電`+(o.top&&o.top[1]>0.01?`（最大は${AJ(o.top[0])}の${fmt(o.top[1]*100,0)}%）`:"");$("t2").textContent=`発電地の内訳：自エリア ${fmt(o.own*100,0)}%`}
+ else{$("t1").textContent=`${when} ${hhmm(s)}：${AJ(a)}エリアはデータ未着`;$("t2").textContent="発電地の内訳：—"}
+ $("t3").textContent=ce?(S.cert>0?`証書${S.cert}%で契約上のCO₂は${fmt(ce.mkt)} g/kWhに下がるが、届く電気の非化石比率は${fmt(ce.nf*100,0)}%のまま`:`証書なし：契約上の表示と物理的な電源構成は同じ（非化石 ${fmt(ce.nf*100,0)}%）`):"証書の比較：—";
+ $("t4").textContent=st?`${AJ(a)}・${when}：${src.kind==="day"&&st.last<47?`${hhmm(st.last)}までの`:"1日平均の"}非化石比率は${fmt(st.nfDay*100,0)}%。太陽光の割合は${hhmm(st.solarS)}台に最大の${fmt(st.solarPeak*100,0)}%`:`${AJ(a)}・${when}：データ未着`;
+ $("d4").textContent=src.kind==="day"?(isPre(src,a,Math.max(0,st?st.last:0))?"速報：一部エリアのデータが未着のため、そこから流れ込む分は推計（または未確定）です。確定は全エリアの公開後。":"確定：全エリアの燃料別実績にもとづく値です。"):"選択エリアで消費される電気の電源構成（トレース後、典型日の30分平均）。縦線は選択時刻。";
+ $("t5").textContent=cc?`CO₂原単位は${src.kind==="day"?"この日":"1日"}平均${fmt(cc.day)} g/kWh、最も低いのは${hhmm(cc.minS)}の${fmt(cc.min)} g/kWh`:"CO₂原単位：—";
+ $("d5").textContent=src.kind==="typ"?"消費側CO₂原単位（直接燃焼）。帯は潮流推定3方式の最小〜最大。":"消費側CO₂原単位（直接燃焼）。未確定分を除いた、特定できた部分の原単位です。";
+ $("t6").textContent=pr?`卸価格は${hhmm(pr.mnS)}に最安の${fmt(pr.mn,1)}円、${hhmm(pr.mxS)}に最高の${fmt(pr.mx,1)}円`:"卸価格：—";
+ $("d6").textContent=src.kind==="day"?`この日のエリアプライス（実線）と、典型日（${src.monthIdx+1}月・${src.daytype?"土日祝":"平日"}）のP10〜P90の帯・平均（水色）。`:"エリアプライスの平均（実線）と、同じ月・日種別・時刻の観測値の10〜90パーセンタイル（帯）。";
+ $("t7").textContent=`${S.kwh}kWh/月の場合：単価は約${fmt(b.unit,1)}円/kWh、そのうち卸電力部分は${fmt(b.whl*(1+S.tax/100),1)}円`;
+ $("t8").textContent=`典型日モデル通年：${AJ(a)}で消費される電気のCO₂原単位は${fmt(an.ci)} g/kWh、自エリアで発電された電気は${fmt(an.own*100,0)}%`;
+}
+function showOkinawa(){for(const id of ["kpis","bill","annual","map","orig","cert","stack","co2","price"])clear($(id));
+ $("kpis").innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="l">沖縄エリア</div><div class="v" style="font-size:17px">データ未取得（沖縄電力サイトが自動取得を拒否するため）。沖縄は本土と連系していない独立系統です。</div></div>';
+ for(const t of ["t1","t2","t3","t4","t5","t6","t7","t8"])$(t).textContent="沖縄エリア：データ未取得"}
+function badges(){const b=$("badges");clear(b);const add=(k,x,cls)=>{const s=document.createElement("span");s.className="badge"+(cls?" "+cls:"");const bb=document.createElement("b");bb.textContent=k+"：";s.appendChild(bb);s.appendChild(document.createTextNode(x));b.appendChild(s)};
+ if(S.mode==="daily"&&DAY[S.date]){const st=DAY[S.date].status;const J=DAY[S.date],ls=daySrc(J).lastSlot;const miss=AREAS.filter(a=>J.tiers[a].slice(0,ls+1).split("").some(c=>c!=="1")).map(AJ);add("状態",st==="final"?"確定（全9エリアの実績）":st==="prelim"?`速報（未着：${miss.join("・")||"なし"}）`:"価格のみ（需給実績は未公開）",st==="final"?"fin":"pre")}
+ add("最新データ",IDX.latest_data_slot.slice(0,16).replace("T"," ")+" JST");add("外部照合",`JEPX 誤差≤${VAL.V1_jepx_vs_egc.max_abs_diff}円`);add("典型日",MODEL.meta.period.join("〜"));}
+
+async function boot(){const k=$("kpis");
+ try{let got=0;const show=()=>{k.textContent=`データを読み込み中… ${(got/1e6).toFixed(1)} MB`};show();
+  const load=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw new Error(f+" "+r.status);const rd=r.body.getReader();const ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;show()}return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))};
+  [MODEL,GEO,VAL,VALP,MAN,IDX,MKT]=await Promise.all(["data/model.json","data/geo.json","data/validation.json","data/validation_prelim.json","data/manifest.json","data/daily/index.json","data/market.json"].map(load));
+  for(const a of AREAS){const r=MODEL.A[a];TD[a]={gen:dec(r.gen),cons:{},orig:{}};for(const v of VARS){TD[a].cons[v]=dec(r.cons[v]);TD[a].orig[v]=dec(r.orig[v])}}
+  const gen=IDX.dates.filter(d=>d.status!=="price_only");const last=gen[gen.length-1];S.date=last.date;DEF.date=last.date;
+  await loadDay(S.date);S.slot=last.last_slot??24;S.month=+S.date.slice(5,7);S.dt=DAY[S.date].daytype;
+  $("sbfoot").textContent="毎時自動更新。値はすべて公開データから再計算できます。";
+  initControls();methodDraw();render();
+ }catch(e){k.textContent="データを読み込めませんでした："+e.message;console.error(e)}}
+boot();
+}
+</script>
+</body>
+</html>

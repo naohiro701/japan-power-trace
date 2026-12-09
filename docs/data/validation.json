@@ -1,0 +1,168 @@
+{
+ "V1_jepx_vs_egc": {
+  "source": "https://www.egc.meti.go.jp/info/business/monitoring/pdf/price9.pdf (row 2025年4月: 2024/4/1–2025/3/31, 税抜)",
+  "n_slots": 17520,
+  "rows": [
+   {
+    "area": "北海道",
+    "computed": 12.6421,
+    "published": 12.64,
+    "diff": 0.0021
+   },
+   {
+    "area": "東北",
+    "computed": 12.6927,
+    "published": 12.69,
+    "diff": 0.0027
+   },
+   {
+    "area": "東京",
+    "computed": 13.6579,
+    "published": 13.66,
+    "diff": -0.0021
+   },
+   {
+    "area": "中部",
+    "computed": 12.8319,
+    "published": 12.83,
+    "diff": 0.0019
+   },
+   {
+    "area": "北陸",
+    "computed": 11.8461,
+    "published": 11.85,
+    "diff": -0.0039
+   },
+   {
+    "area": "関西",
+    "computed": 11.7001,
+    "published": 11.7,
+    "diff": 0.0001
+   },
+   {
+    "area": "中国",
+    "computed": 11.6603,
+    "published": 11.66,
+    "diff": 0.0003
+   },
+   {
+    "area": "四国",
+    "computed": 10.6629,
+    "published": 10.66,
+    "diff": 0.0029
+   },
+   {
+    "area": "九州",
+    "computed": 10.8608,
+    "published": 10.86,
+    "diff": 0.0008
+   },
+   {
+    "area": "システム",
+    "computed": 12.2926,
+    "published": 12.29,
+    "diff": 0.0026
+   }
+  ],
+  "max_abs_diff": 0.0039,
+  "pass": true,
+  "sha256_input": "b3131192a4de3e43a6e2fd4f11f26aec2129de2764cdd423d937ca1d4389cd07"
+ },
+ "V2_balance_identity": {
+  "01": {
+   "abs_resid_p99_MW": 0.0,
+   "rows": 19248
+  },
+  "02": {
+   "abs_resid_p99_MW": 0.0,
+   "rows": 17520
+  },
+  "03": {
+   "abs_resid_p99_MW": 2.0,
+   "rows": 19369
+  },
+  "04": {
+   "abs_resid_p99_MW": 0.0,
+   "rows": 18960
+  },
+  "05": {
+   "abs_resid_p99_MW": 2.0,
+   "rows": 19368
+  },
+  "06": {
+   "abs_resid_p99_MW": 0.0,
+   "rows": 19368
+  },
+  "07": {
+   "abs_resid_p99_MW": 2.0,
+   "rows": 19369
+  },
+  "08": {
+   "abs_resid_p99_MW": 0.0,
+   "rows": 19369
+  },
+  "09": {
+   "abs_resid_p99_MW": 10.0,
+   "rows": 19369
+  }
+ },
+ "V2_sign_flipped_files": [
+  "09"
+ ],
+ "V2_end_labelled_files": [
+  "09"
+ ],
+ "V3_network_closure_MW": {
+  "mean": -14.887614250183105,
+  "p05": -67.0,
+  "p95": 37.0,
+  "mean_gross_abs": 14949.529296875
+ },
+ "V4_trace": {
+  "mix_rowsum_maxdev": 4.440892098500626e-16,
+  "node_balance_resid_MW_p99": 11.666666666667652,
+  "node_balance_resid_MW_max": 137.777777777781
+ },
+ "V4_structural_uncertainty_TV_pp": {
+  "noloopdc_vs_capw": {
+   "01": 1.1588299476789619e-08,
+   "02": 2.454310811030459e-07,
+   "03": 0.013245545214300256,
+   "04": 0.7625297528707133,
+   "05": 1.0985906036564752,
+   "06": 1.0141245994556407,
+   "07": 2.266069672270785,
+   "08": 0.0249084611504636,
+   "09": 0.00058382306412846
+  },
+  "minnorm_vs_capw": {
+   "01": 1.8849734856772633e-08,
+   "02": 4.021616725165026e-07,
+   "03": 0.022250453864605512,
+   "04": 1.2831391547563953,
+   "05": 4.319318111017618,
+   "06": 0.6694712573060138,
+   "07": 0.6673581238278157,
+   "08": 0.9761683216788934,
+   "09": 0.0001661308967856539
+  }
+ },
+ "V4_flow_gt_cap_share": {
+  "北海道本州間連系設備": 0.0,
+  "東北東京間連系線": 0.02334474885844749,
+  "東京中部間連系設備(FC)": 0.0,
+  "中部北陸間連系設備(BTB)": 0.3557648401826484,
+  "中部関西間連系線": 0.4018835616438356,
+  "北陸関西間連系線": 0.0,
+  "関西中国間連系線": 0.0,
+  "関西四国間連系設備": 0.08932648401826485,
+  "中国四国間連系線": 0.0,
+  "中国九州間連系線": 0.0010844748858447489
+ },
+ "V5_national_direct_CO2_gkWh_9areas": {
+  "value": 391.8,
+  "assumptions": "LNG 80% CC / 20% steam; 火力その他=石油; non-fossil, storage, その他=0",
+  "ef_source": "https://www.meti.go.jp/shingikai/enecho/shigen_nenryo/kogyo/pdf/003_s01_00.pdf"
+ },
+ "V6_model_sha256": "8f758c9dcb27e9165699012b6e303f16896ef06836c51591f55d5a1b3b3c1717"
+}
