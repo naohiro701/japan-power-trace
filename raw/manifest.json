@@ -241,11 +241,11 @@
  },
  "area_balance/03/eria_jukyu_202612_03.csv": {
   "url": "https://www.tepco.co.jp/forecast/html/images/eria_jukyu_202612_03.csv",
-  "bytes": 52026,
-  "sha256": "6938277f930e0daa5a7fb895e47522bad7ea6ed0474d6a19322276aacf6a9d7f",
-  "retrieved_utc": "2026-12-12T09:44:15+00:00",
-  "etag": "\"cb3a-6626c97e9882f\"",
-  "last-modified": "Sat, 12 Dec 2026 09:40:04 GMT"
+  "bytes": 54977,
+  "sha256": "7f5f8b8443c0302c402b06c79069b8cec6ce1067a7f92adadcfb3849432f6e98",
+  "retrieved_utc": "2026-12-13T02:02:39+00:00",
+  "etag": "\"d6c1-6627a011b3507\"",
+  "last-modified": "Sun, 13 Dec 2026 01:40:04 GMT"
  },
  "area_balance/04/eria_jukyu_202511_04.csv": {
   "url": "https://powergrid.chuden.co.jp/denki_yoho_content_data/eria_jukyu_2025.zip#eria_jukyu_202511_04.csv",
@@ -419,10 +419,10 @@
  },
  "area_balance/05/eria_jukyu_202612_05.csv": {
   "url": "https://www.rikuden.co.jp/nw/denki-yoho/csv/eria_jukyu_202612_05.csv",
-  "bytes": 79052,
-  "sha256": "c91281fb41152f72f040a9a3d94d2912c8bdad003be98d81ab4a73757e3f6a66",
-  "retrieved_utc": "2026-12-12T09:44:17+00:00",
-  "last-modified": "Sat, 12 Dec 2026 09:21:25 GMT"
+  "bytes": 80444,
+  "sha256": "c4c5ca11e58cf987f5a7cbcc36a0a468305e06df23cc1078f664058de3fb3627",
+  "retrieved_utc": "2026-12-13T02:02:41+00:00",
+  "last-modified": "Sun, 13 Dec 2026 01:51:25 GMT"
  },
  "area_balance/06/eria_jukyu_202511_06.csv": {
   "url": "https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_202511_06.csv",
@@ -506,11 +506,11 @@
  },
  "area_balance/06/eria_jukyu_202612_06.csv": {
   "url": "https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_202612_06.csv",
-  "bytes": 48839,
-  "sha256": "7f70862ab6efaf6eca32725eb692c8d92644d8d94a6c865fb4fdda2d4731e9ce",
-  "retrieved_utc": "2026-12-12T09:44:20+00:00",
-  "etag": "\"bec7-6626c50b08680\"",
-  "last-modified": "Sat, 12 Dec 2026 09:20:10 GMT"
+  "bytes": 51688,
+  "sha256": "dade3d0608a307e34598290c9af0cb42f3de1b8d2c70ef25f90f75533d940bd7",
+  "retrieved_utc": "2026-12-13T02:02:43+00:00",
+  "etag": "\"c9e8-6627a2580e3c0\"",
+  "last-modified": "Sun, 13 Dec 2026 01:50:15 GMT"
  },
  "area_balance/07/eria_jukyu_202511_07.csv": {
   "url": "https://www.energia.co.jp/nw/jukyuu/sys/eria_jukyu_202511_07.csv",
@@ -594,11 +594,11 @@
  },
  "area_balance/07/eria_jukyu_202612_07.csv": {
   "url": "https://www.energia.co.jp/nw/jukyuu/sys/eria_jukyu_202612_07.csv",
-  "bytes": 48771,
-  "sha256": "7b9d19eb571ab3cffe70cf5f9f98a7cd31deb1f1cd8623ffb0b32e84c30d60c4",
-  "retrieved_utc": "2026-12-12T09:44:23+00:00",
-  "etag": "\"d918843797e5f5d2db03dea57a4dfca3\"",
-  "last-modified": "Sat, 12 Dec 2026 09:39:17 GMT"
+  "bytes": 51506,
+  "sha256": "3b8344fbe3681dd0e8b47bc6fe2467fd0d71b045a1c43d67b7a61845ec012013",
+  "retrieved_utc": "2026-12-13T02:02:47+00:00",
+  "etag": "\"d2a7f871c3578bbbd3a3cbe6867c6c39\"",
+  "last-modified": "Sun, 13 Dec 2026 01:39:17 GMT"
  },
  "area_balance/08/eria_jukyu_202511_08.csv": {
   "url": "https://www.yonden.co.jp/nw/supply_demand/csv/eria_jukyu_202511_08.csv",
@@ -682,11 +682,11 @@
  },
  "area_balance/08/eria_jukyu_202612_08.csv": {
   "url": "https://www.yonden.co.jp/nw/supply_demand/csv/eria_jukyu_202612_08.csv",
-  "bytes": 43120,
-  "sha256": "732b88e37a1950bbdf8583c6feb0a2c7597c1a6fce92cb03c25de1dd4ed8b624",
-  "retrieved_utc": "2026-12-12T09:44:26+00:00",
-  "etag": "W/\"a870-6626c9b9a0c3f\"",
-  "last-modified": "Sat, 12 Dec 2026 09:41:06 GMT"
+  "bytes": 45539,
+  "sha256": "399009d15a9f7005786d28f4c5012b9632f6124ac93cea874918ea7de3a098a6",
+  "retrieved_utc": "2026-12-13T02:02:50+00:00",
+  "etag": "W/\"b1e3-6627a04d65fa2\"",
+  "last-modified": "Sun, 13 Dec 2026 01:41:06 GMT"
  },
  "area_balance/09/eria_jukyu_202511_09.csv": {
   "url": "https://www.kyuden.co.jp/td_area_jukyu/csv/eria_jukyu_202511_09.csv",
@@ -770,11 +770,11 @@
  },
  "area_balance/09/eria_jukyu_202612_09.csv": {
   "url": "https://www.kyuden.co.jp/td_area_jukyu/csv/eria_jukyu_202612_09.csv",
-  "bytes": 70834,
-  "sha256": "d9cbd703f55b59cebc0604dc81cdd8261b2e01c7eb93e12e33c9c399a9a3ed47",
-  "retrieved_utc": "2026-12-12T09:44:31+00:00",
-  "etag": "\"114b2-6626ca2ef00d8\"",
-  "last-modified": "Sat, 12 Dec 2026 09:43:09 GMT"
+  "bytes": 74771,
+  "sha256": "d698d62740aa56b04977302be76bb141913e07187625ddd214b17c166ef429d5",
+  "retrieved_utc": "2026-12-13T02:02:53+00:00",
+  "etag": "\"12413-6627a4c7cdd36\"",
+  "last-modified": "Sun, 13 Dec 2026 02:01:09 GMT"
  },
  "chubu_keito/202511_keito.zip": {
   "url": "https://powergrid.chuden.co.jp/denki_yoho_content_data/download_csv/202511_keito.zip",
@@ -882,11 +882,11 @@
  },
  "chubu_keito/202612_keito.zip": {
   "url": "https://powergrid.chuden.co.jp/denki_yoho_content_data/download_csv/202612_keito.zip",
-  "bytes": 37246,
-  "sha256": "07070d7b95b7c7b9d048fb08076828d99f29aaad1ff1ce189e2dccd08dc33980",
-  "retrieved_utc": "2026-12-12T09:44:35+00:00",
-  "etag": "W/\"6b1c79a6-917e\"",
-  "last-modified": "Fri, 11 Dec 2026 22:31:02 GMT"
+  "bytes": 40621,
+  "sha256": "5ebb50e84f13c026a2c252454214ce3c2c654228fa7b79509e1505c6d4417536",
+  "retrieved_utc": "2026-12-13T02:02:57+00:00",
+  "etag": "W/\"6b1dcb26-9ead\"",
+  "last-modified": "Sat, 12 Dec 2026 22:31:02 GMT"
  },
  "geo/japan.geojson": {
   "url": "https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson",
@@ -904,9 +904,9 @@
  },
  "jepx/intraday_2026.csv": {
   "url": "https://www.jepx.jp/_download.php POST dir=intraday file=intraday_2026.csv",
-  "bytes": 671789,
-  "sha256": "9fe489e1acce6b233844b729a5521083c43bceba02c202bc3a1b05ecbaa30faf",
-  "retrieved_utc": "2026-12-12T09:44:44+00:00",
+  "bytes": 673538,
+  "sha256": "e1dca9cf8c3bf1de39f10d9f8bd18fe77348f934281a522151241efa9261c90f",
+  "retrieved_utc": "2026-12-13T02:03:04+00:00",
   "note": "current fiscal year file grows daily; sha256 pins the snapshot"
  },
  "jepx/spot_summary_2025.csv": {
@@ -918,9 +918,9 @@
  },
  "jepx/spot_summary_2026.csv": {
   "url": "https://www.jepx.jp/_download.php POST dir=spot_summary file=spot_summary_2026.csv",
-  "bytes": 1622396,
-  "sha256": "973975c76d38bbeb06410572eedec4a1be48bcf05c4e7b3c359e33f07aabf562",
-  "retrieved_utc": "2026-12-12T09:44:41+00:00",
+  "bytes": 1628768,
+  "sha256": "2afabd78fcf4b2902821a1ce61333dee05e89fe22fb848525584d59e57059665",
+  "retrieved_utc": "2026-12-13T02:03:02+00:00",
   "note": "current fiscal year file grows daily; sha256 pins the snapshot"
  },
  "plants/bghatsu_02_20261207.csv": {
@@ -977,10 +977,10 @@
  },
  "tohoku_juyo/juyo_2026_tohoku.csv": {
   "url": "https://setsuden.nw.tohoku-epco.co.jp/common/demand/juyo_2026_tohoku.csv",
-  "bytes": 171550,
-  "sha256": "2f74ad1f5617f38f30b567aa4c417aa856ff3b95d9bd653b69bf5acefbd7da78",
-  "retrieved_utc": "2026-12-12T09:44:37+00:00",
-  "etag": "\"29e1e-6626ca25b91dd\"",
-  "last-modified": "Sat, 12 Dec 2026 09:43:00 GMT"
+  "bytes": 172070,
+  "sha256": "e2c80bc5cc08742e7f44a1734afea635b0e9f8ff3b33b98ed0b3c451f2bda641",
+  "retrieved_utc": "2026-12-13T02:02:59+00:00",
+  "etag": "\"2a026-6627a52f117a7\"",
+  "last-modified": "Sun, 13 Dec 2026 02:02:57 GMT"
  }
 }
