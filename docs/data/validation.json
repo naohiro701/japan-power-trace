@@ -79,7 +79,7 @@
   },
   "03": {
    "abs_resid_p99_MW": 2.0,
-   "rows": 19788
+   "rows": 19795
   },
   "04": {
    "abs_resid_p99_MW": 0.0,
@@ -87,23 +87,23 @@
   },
   "05": {
    "abs_resid_p99_MW": 2.0,
-   "rows": 19787
+   "rows": 19794
   },
   "06": {
    "abs_resid_p99_MW": 0.0,
-   "rows": 19787
+   "rows": 19794
   },
   "07": {
    "abs_resid_p99_MW": 2.0,
-   "rows": 19788
+   "rows": 19795
   },
   "08": {
    "abs_resid_p99_MW": 0.0,
-   "rows": 19788
+   "rows": 19795
   },
   "09": {
    "abs_resid_p99_MW": 10.0,
-   "rows": 19765
+   "rows": 19795
   }
  },
  "V2_sign_flipped_files": [
