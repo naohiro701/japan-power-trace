@@ -3,3 +3,5 @@ numpy==2.5.3
 holidays==0.110
 shapely==2.2.0
 requests==2.34.2
+scipy>=1.17,<2
+osqp>=1.1,<2

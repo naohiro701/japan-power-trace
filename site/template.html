@@ -100,6 +100,18 @@ body:not(.m-market) .only-market{display:none}
   .tabs button{padding:8px 10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#capacityPanel{background:#f2f7fa;padding:12px 14px;border-bottom:1px solid #c9dfe6}
+#capacityPanel .controls,#capacityStats .controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px}
+#capacityPanel a{color:#163e93;font-weight:600;font-size:13px}
+#capacityToggle{cursor:pointer;color:white;background:#163e93;border:1px solid #163e93;font:inherit;font-weight:600;padding:7px 13px;border-radius:3px}
+#capacityToggle[aria-pressed=true]{background:#006455;border-color:#006455}
+#capacityToggle:disabled{background:#dde6eb;color:#506070;border-color:#dde6eb;cursor:default}
+#capacityStatus{font-size:13px;margin-top:6px;color:#183952}
+#capacityStats{margin:12px 0 20px;padding:12px 14px;background:#f3f8f7;border-left:3px solid #007463}
+#capacityNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px;margin:10px 0;font-variant-numeric:tabular-nums}
+#capacityNumbers span{color:#006455}
+#samplePick{width:auto;max-width:100%;font:inherit;padding:5px}
 </style>
 </head>
 <body class="m-daily">
@@ -117,6 +129,10 @@ body:not(.m-market) .only-market{display:none}
 </header>
 
 <div class="no-market">
+<div id="capacityPanel">
+<div class="controls"><button type="button" id="capacityToggle" disabled aria-pressed="false">OCCTO容量制約で表示</button>
+<a href="#capacityStats">年間の差を見る</a><a href="capacity.html">検証レポート（2025年12月〜2026年11月）↗</a></div>
+<div id="capacityStatus" aria-live="polite"></div></div>
 <div class="kpis" id="kpis"></div>
 <section class="card">
   <div class="grid2">
@@ -125,7 +141,7 @@ body:not(.m-market) .only-market{display:none}
       <div class="desc">地域間連系線の推定潮流（矢印・MW）。色の濃さは、選択エリアで消費される電気のうち各エリアで発電された割合。点は10万kW以上の主要発電所（参考表示）。斜線はデータ未着のエリア。</div>
       <svg id="map" viewBox="0 0 560 560" role="img" aria-label="日本の電力エリアと連系線潮流の地図"></svg>
       <div class="legend" id="mapLegend"></div>
-      <div class="src">出典: 各一般送配電事業者「エリア需給実績」等、OCCTO連系線運用容量（配分の重み）、WRI Global Power Plant Database、Wikidata、dataofjapan/land。発電所ごとの出力は容量按分による推計値。</div>
+      <div class="src">出典: 各一般送配電事業者「エリア需給実績」等、OCCTO連系線運用容量（制約試算では方向別・30分別の上下限）、WRI Global Power Plant Database、Wikidata、dataofjapan/land。発電所ごとの出力は容量按分による推計値。</div>
     </div>
     <div>
       <h3 class="atitle" id="t2"></h3>
@@ -169,7 +185,13 @@ body:not(.m-market) .only-market{display:none}
 <section class="card">
   <h3 class="atitle"><span class="n">5</span><span id="t8"></span></h3>
   <div class="desc">典型日モデルの対象期間全体（12ヶ月・全時間帯、消費量で加重）。「消費側」の幅は潮流推定3方式の最小〜最大。</div>
-  <div class="scroll" id="annual"></div>
+  <section id="capacityStats" hidden>
+<div class="controls"><b>容量重み → OCCTO容量制約</b><select aria-label="年間比較の対象" id="samplePick"><option value="year">全コマ</option><option value="matched">追加補正なしのコマ</option></select></div>
+<div class="desc" id="capacityScope"></div><div id="capacityNumbers"></div>
+<div class="desc" id="capacityCoverage"></div>
+<div class="src">この比較の非化石比率と直接排出原単位はエリア需要で加重。CFEは各時刻の系統非化石比率を一定負荷で平均し、証書は含みません。下の従来3方式の表は充電なども含めて加重しています。</div>
+</section>
+<div class="scroll" id="annual"></div>
 </section>
 </div>
 
@@ -227,7 +249,7 @@ body:not(.m-market) .only-market{display:none}
   <div class="f full no-market"><label for="slot">時刻（30分コマの開始時刻）</label>
     <div class="timebox"><span class="t" id="tlabel">12:00</span><input type="range" id="slot" min="0" max="47" value="24" step="1" aria-label="時刻"><button class="btn" id="play" aria-label="再生">▶</button></div></div>
   <div class="sbgroup no-market"><div class="gt">モデル</div>
-    <div class="f full only-typ"><label>連系線潮流の推定方式</label><div class="seg" id="varSeg"><button data-v="capw" class="on">容量重み</button><button data-v="minnorm">最小ノルム</button><button data-v="noloopdc">ループ内DC=0</button></div></div>
+    <div class="f full only-typ"><label>連系線潮流の推定方式</label><div class="seg" id="varSeg"><button data-v="capw" class="on">容量重み</button><button data-v="minnorm">最小ノルム</button><button data-v="noloopdc">旧DC経路=0</button></div></div>
     <div class="f full only-daily"><label>データ未着エリアからの流入</label><div class="seg" id="impSeg"><button data-i="1" class="on">推計で補完</button><button data-i="0">未確定のまま</button></div></div>
     <div class="f full" style="margin-top:6px"><label for="certR">非化石証書（再エネ指定）の充当率 <span id="certv">0%</span></label><input type="range" id="certR" min="0" max="100" value="0" step="5"></div>
   </div>
@@ -319,7 +341,94 @@ function daySrc(J){const m=+J.date.slice(5,7)-1;
   gen:(a,s)=>J.A[a]&&J.A[a].gen[s]?J.A[a].gen[s]:null,
   tier:(a,s)=>+J.tiers[a][s], monthIdx:m, daytype:J.daytype}}
 function norm(o){const t=o.reduce((x,y)=>x+(y||0),0);return t>0?o.map(x=>(x||0)/t):o.map(()=>0)}
-function SRC(){return S.mode==="daily"&&DAY[S.date]?daySrc(DAY[S.date]):typSrc()}
+// Keep the baseline available during missing, mismatched or incomplete releases.
+let capacityIndex=null, requested=false, pending=false, failed=false;
+const trialCache=new Map();
+const trialName=()=>S.mode==="typ"?"typ.bin":S.date.slice(0,7)+".bin";
+const eligible=()=>capacityIndex&&(S.mode==="typ"||(S.mode==="daily"&&DAY[S.date]?.status==="final"&&S.date>=capacityIndex.start&&S.date<=capacityIndex.end));
+const activeTrial=()=>requested&&eligible()&&trialCache.get(trialName());
+const trialRow=s=>S.mode==="typ"?cell(S.month-1,S.dt,s):(+S.date.slice(-2)-1)*48+s;
+
+// Authenticate the comparison files against the manifest before displaying them.
+async function readTrial(name){
+ const expected=capacityIndex.files[name];
+ const reply=await fetch("data/capacity/"+name+"?v="+expected.slice(0,12));
+ if(!reply.ok)throw Error("OCCTO "+reply.status);
+ const raw=await reply.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),v=>v.toString(16).padStart(2,"0")).join("");
+ if(hash!==expected)throw Error("OCCTO version mismatch");
+ const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"));
+ const payload=await new Response(stream).json();
+ trialCache.set(name,payload);
+ if(trialCache.size>3)trialCache.delete(trialCache.keys().next().value);
+}
+async function switchTrial(){
+ if(pending||!capacityIndex)return;
+ if(requested){requested=false;S.v="capw";syncAll();render();return}
+ failed=false;
+ if(!eligible()&&S.mode==="daily")await goDate(capacityIndex.end);
+ if(!eligible())return;
+ requested=true;render();
+}
+async function fetchTrial(){
+ if(pending)return;
+ pending=true;
+ try{await readTrial(trialName())}
+ catch(e){console.warn(e);failed=true;requested=false}
+ finally{pending=false;render()}
+}
+function trialSource(base){
+ const trial=activeTrial();
+ if(!trial)return base;
+ const i=a=>AREAS.indexOf(a);
+ return {...base,vars:["bounded"],sh:(a,s)=>norm([...trial.x[trialRow(s)][i(a)],0]),
+   osh:(a,s)=>norm(trial.o[trialRow(s)][i(a)]),flow:s=>trial.f[trialRow(s)]};
+}
+function trialPanel(a){
+ const on=!!activeTrial(),button=$("capacityToggle"),status=$("capacityStatus");
+ button.disabled=!capacityIndex||pending;
+ document.querySelector('a[href="#capacityStats"]').hidden=!capacityIndex||a==="10";
+ button.setAttribute("aria-pressed",String(on));
+ button.textContent=on?"容量重みに戻す":pending?"計算結果を読込中…":"OCCTO容量制約で表示";
+ $("varSeg").parentElement.hidden=on;
+ $("varSeg").parentElement.style.display=on?"none":"";
+ $("capacityStats").hidden=!capacityIndex||a==="10";
+ if(!capacityIndex){status.textContent="現在の確定期間に対応する制約データを取得できません。従来方式で表示しています。";return}
+ if(requested&&!eligible()&&S.mode==="daily")requested=false;
+ if(requested&&eligible()&&!on&&!pending){fetchTrial();button.disabled=true;button.textContent="計算結果を読込中…"}
+ const m=capacityIndex, q=m.summary;
+ const t=activeTrial(),j=trialRow(S.slot);
+ status.textContent=failed?"読込に失敗しました。従来方式で表示しています。":pending?"制約データを照合中です。表示中の値は従来方式です。":
+ on?(S.mode==="typ"?"容量制約あり｜この時間帯は "+t.n[j]+" 日中 "+t.adjust[j]+" 日で純融通を追加補正":
+ "容量制約あり｜"+(t.n[j]?"純融通の追加補正なし":"純融通を追加補正（9エリアの最大変化 "+fmt(t.adjust[j],1)+" MW）")):
+ eligible()?"選択中の日時で従来方式と比較できます。":"対象は "+m.start+" 〜 "+m.end+" の確定分。ボタンで最終確定日に移動します。";
+ if(a==="10")return;
+ const matched=$("samplePick").value==="matched", set=matched?m.matched:m.year;
+ $("capacityScope").textContent=AJ(a)+"　"+q.period.join(" 〜 ")+"　"+fmt(matched?q.matched:q.slots)+" コマ";
+ $("capacityCoverage").textContent="全"+fmt(q.slots)+"コマのうち"+fmt(q.adjusted)+"コマは容量を守るため純融通を追加補正。実測潮流による精度検証は未実施です。";
+ if(!set){$("capacityNumbers").textContent="該当するコマはありません。";return}
+ const index=AREAS.indexOf(a), E=ef();
+ const read=r=>[nfShare(r.share[index])*100,co2([...r.share[index],0],E),r.flat[index]];
+ const b=read(set.capw),v=read(set.bounded);
+ $("capacityNumbers").innerHTML=["非化石比率","CO₂原単位","一定負荷の24/7 CFE"].map((label,k)=>{
+ const delta=v[k]-b[k],unit=k===1?" g/kWh":"%",diff=k===1?" g/kWh":" pt";
+ return '<div><small>'+label+'</small><br><b>'+fmt(b[k],3)+' → '+fmt(v[k],3)+unit+'</b><br><span>'+(delta>=0?"+":"")+fmt(delta,4)+diff+'</span></div>'}).join("");
+}
+async function initCapacity(){
+ if(!VAL.V8_capacity)return;
+ try{
+ const reply=await fetch("data/capacity/index.json",{cache:"no-cache"});
+ if(!reply.ok)throw Error("Missing OCCTO data");
+ const m=await reply.json();
+ if(m.key!==VAL.V8_capacity.key||m.summary.period.join()!==MODEL.meta.period.join())throw Error("OCCTO window mismatch");
+ capacityIndex=m;
+ $("capacityToggle").onclick=switchTrial;
+ $("samplePick").onchange=render;
+ render();
+ }catch(e){console.warn(e)}
+}
+
+function SRC(){return trialSource(S.mode==="daily"&&DAY[S.date]?daySrc(DAY[S.date]):typSrc())}
 function ef(){const cc=S.ccShare/100,e=new Array(K).fill(0);e[FI.coal]=S.efCoal;e[FI.oil]=S.efOil;e[FI.thermal_other]=S.efTo;e[FI.lng]=cc*S.efLc+(1-cc)*S.efLs;return e}
 const grp=sh=>GROUPS.map(g=>g.f.reduce((s,f)=>s+sh[FI[f]],0));
 const nfShare=sh=>NONFOSSIL.reduce((s,f)=>s+sh[FI[f]],0);
@@ -352,13 +461,13 @@ function initControls(){
  $("date").onchange=()=>goDate($("date").value);
  $("dPrev").onclick=()=>step(-1);$("dNext").onclick=()=>step(1);
  let timer=null;$("play").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="▶";return}$("play").textContent="❚❚";timer=setInterval(()=>{S.slot=(S.slot+1)%48;$("slot").value=S.slot;render()},450)};
- $("reset").onclick=()=>{const keep={mode:S.mode,date:S.date};S=Object.assign({},DEF,keep);syncAll();render()};
+ $("reset").onclick=()=>{requested=false;failed=false;const keep={mode:S.mode,date:S.date};S=Object.assign({},DEF,keep);syncAll();render()};
  $("drawerBtn").onclick=()=>{$("sb").classList.add("open");$("closeSb").style.display="inline-block";$("drawerBtn").style.visibility="hidden"};
  $("closeSb").onclick=()=>{$("sb").classList.remove("open");$("drawerBtn").style.visibility="visible"};
  syncAll();setMode();
 }
 function step(k){const ds=IDX.dates.map(d=>d.date);let i=ds.indexOf(S.date)+k;i=Math.max(0,Math.min(ds.length-1,i));goDate(ds[i])}
-async function goDate(d){const e=IDX.dates.find(x=>x.date===d);if(!e)return;S.date=d;$("date").value=d;await loadDay(d);
+async function goDate(d){const e=IDX.dates.find(x=>x.date===d);if(!e)return;S.date=d;$("date").value=d;await loadDay(d);if(S.date!==d)return;
  const src=SRC();if(src.kind==="day"&&src.lastSlot>=0&&S.slot>src.lastSlot){S.slot=src.lastSlot;$("slot").value=S.slot}
  S.month=+d.slice(5,7);S.dt=DAY[d].daytype;render()}
 async function loadDay(d){if(DAY[d])return;const r=await fetch(`data/daily/${d}.json`);DAY[d]=await r.json()}
@@ -376,8 +485,8 @@ function kpis(a,src,s){const box=$("kpis");clear(box);const E=ef(),i=AREAS.index
  const sh=src.sh(a,s,S.v),os=src.osh(a,s,S.v);const nf=nfShare(sh),unk=sh[FI.unk];
  const [n0,n1]=range(src,v=>nfShare(src.sh(a,s,v)));const ci=co2(sh,E),[c0,c1]=range(src,v=>co2(src.sh(a,s,v),E));
  const imp=1-os[i];const px=src.px(a,s);const curt=src.curt(a,s);
- add("非化石比率（物理）",`${fmt(nf*100,1)}<small>%</small>`,src.kind==="typ"?`推定幅 ${fmt(n0*100,1)}–${fmt(n1*100,1)}%`:(unk>0.005?`未確定 ${fmt(unk*100,1)}% を含まず`:(isPre(src,a,s)?"速報（推計補完あり）":"確定データ")));
- add("CO₂原単位（消費側）",`${fmt(ci)}<small>g/kWh</small>`,src.kind==="typ"?`推定幅 ${fmt(c0)}–${fmt(c1)}`:(isPre(src,a,s)?`速報の誤差目安 ±${errHint(a)} g/kWh`:"確定データ"));
+ add("非化石比率（物理）",`${fmt(nf*100,1)}<small>%</small>`,activeTrial()?"OCCTO容量制約・推定値":src.kind==="typ"?`推定幅 ${fmt(n0*100,1)}–${fmt(n1*100,1)}%`:(unk>0.005?`未確定 ${fmt(unk*100,1)}% を含まず`:(isPre(src,a,s)?"速報（推計補完あり）":"確定データ")));
+ add("CO₂原単位（消費側）",`${fmt(ci)}<small>g/kWh</small>`,activeTrial()?"OCCTO容量制約・推定値":src.kind==="typ"?`推定幅 ${fmt(c0)}–${fmt(c1)}`:(isPre(src,a,s)?`速報の誤差目安 ±${errHint(a)} g/kWh`:"確定データ"));
  add("他エリアで発電された電気",`${fmt(imp*100,1)}<small>%</small>`,src.kind==="typ"?"":"推定潮流ベース");
  add(src.kind==="typ"?"エリアプライス（平均）":"エリアプライス",`${fmt(px[0],2)}<small>円/kWh</small>`,src.kind==="typ"?`P10–P90 ${fmt(px[1],2)}–${fmt(px[2],2)}`:`システム ${fmt(src.sys(s),2)} 円`);
  add("再エネ出力制御（太陽光・風力）",`${fmt(curt)}<small>MW</small>`,curt>0?"抑制された出力（平均）":"この時間帯の抑制なし");
@@ -419,7 +528,7 @@ function mapDraw(a,src,s){const svg=$("map");clear(svg);defs(svg);
    const w=Math.max(1,Math.min(9,Math.abs(f)/600));
    el("line",{x1:p[0],y1:p[1],x2:q[0]-(q[0]-p[0])*0.12,y2:q[1]-(q[1]-p[1])*0.12,stroke:"#30A3DA","stroke-width":w,"stroke-linecap":"round","marker-end":Math.abs(f)>30?"url(#ar)":"",opacity:.92},svg);
    const hit=el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"transparent","stroke-width":18},svg);
-   hit.addEventListener("pointermove",ev=>showTT(ev,ln.name+`（${ln.kind}）`,[{l:"推定潮流",v:`${fmt(Math.abs(f))} MW`},{l:"向き",v:f>=0?`${AJ(ln.from)}→${AJ(ln.to)}`:`${AJ(ln.to)}→${AJ(ln.from)}`},{l:"重み（運用容量の目安）",v:fmt(ln.cap)+" MW"}]));
+   hit.addEventListener("pointermove",ev=>showTT(ev,l===3?"中部北陸間（2026年4月から交流）":ln.name+`（${ln.kind}）`,[{l:"推定潮流",v:`${fmt(Math.abs(f))} MW`},{l:"向き",v:f>=0?`${AJ(ln.from)}→${AJ(ln.to)}`:`${AJ(ln.to)}→${AJ(ln.from)}`},{l:"配分用の旧代表値",v:fmt(ln.cap)+" MW"}]));
    hit.addEventListener("pointerleave",hideTT);
    if(Math.abs(f)>=100)el("text",{x:(p[0]+q[0])/2+4,y:(p[1]+q[1])/2-4,"font-size":9.5,fill:"#051C2A","font-weight":700,"paint-order":"stroke",stroke:"#fff","stroke-width":3},svg,fmt(Math.abs(f)))})}
  for(const ar of AREAS){const [x,y]=proj(...HUB[ar]);el("text",{x,y:y+14,"text-anchor":"middle","font-size":10.5,"font-weight":700,fill:"#051C2A","paint-order":"stroke",stroke:"#fff","stroke-width":3},svg,AJ(ar))}
@@ -491,14 +600,14 @@ function co2Draw(a,src){const svg=$("co2");clear(svg);const W=520,H=230,m={l:44,
   const g=src.gen(a,s);if(g){let t=0,e=0;for(let k=0;k<K;k++){if(k===FI.unk)continue;t+=g[k];e+=g[k]*E[k]}loc.push(t>0?e/t:null)}else loc.push(null)}
  const all=[...hi,...loc].filter(x=>x!=null&&isFinite(x));if(!all.length)return null;const ymax=niceMax(Math.max(...all)*1.1);axes(svg,W,H,m,ymax,x=>fmt(x),"g-CO₂/kWh");
  const X=s=>m.l+(W-m.l-m.r)*(s+0.5)/48,Y=y=>m.t+(H-m.t-m.b)*(1-y/ymax);
- if(src.kind==="typ"){let p="";for(let s=0;s<48;s++)p+=(s?"L":"M")+X(s)+","+Y(hi[s]);for(let s=47;s>=0;s--)p+="L"+X(s)+","+Y(lo[s]);el("path",{d:p+"Z",fill:"#A6DBF2",opacity:.6},svg)}
+ if(src.kind==="typ"&&!activeTrial()){let p="";for(let s=0;s<48;s++)p+=(s?"L":"M")+X(s)+","+Y(hi[s]);for(let s=47;s>=0;s--)p+="L"+X(s)+","+Y(lo[s]);el("path",{d:p+"Z",fill:"#A6DBF2",opacity:.6},svg)}
  el("path",{d:path(X,Y,v),fill:"none",stroke:"#163E93","stroke-width":2},svg);
  el("path",{d:path(X,Y,loc),fill:"none",stroke:"#7A828C","stroke-width":2,"stroke-dasharray":"5 3"},svg);
  const lastS=v.map((x,s)=>x!=null?s:-1).filter(s=>s>=0).pop();
  el("text",{x:X(lastS)-2,y:Y(v[lastS])-6,"text-anchor":"end","font-size":10.5,fill:"#060200"},svg,"消費側（トレース後）");
  if(loc[lastS]!=null)el("text",{x:X(lastS)-2,y:Y(loc[lastS])+14,"text-anchor":"end","font-size":10.5,fill:"#5B6670"},svg,"エリア内発電のみ");
  selLine(svg,W,H,m);
- crosshair(svg,W,H,m,(ev,s)=>showTT(ev,hhmm(s),v[s]==null?[{l:"データ",v:"未着"}]:[{l:"消費側",v:fmt(v[s])+" g/kWh",c:"#163E93"}].concat(src.kind==="typ"?[{l:"推定幅（3方式）",v:`${fmt(lo[s])}–${fmt(hi[s])}`}]:[]).concat([{l:"エリア内発電のみ",v:fmt(loc[s])+" g/kWh",c:"#7A828C"}])));
+ crosshair(svg,W,H,m,(ev,s)=>showTT(ev,hhmm(s),v[s]==null?[{l:"データ",v:"未着"}]:[{l:"消費側",v:fmt(v[s])+" g/kWh",c:"#163E93"}].concat(src.kind==="typ"&&!activeTrial()?[{l:"推定幅（3方式）",v:`${fmt(lo[s])}–${fmt(hi[s])}`}]:[]).concat([{l:"エリア内発電のみ",v:fmt(loc[s])+" g/kWh",c:"#7A828C"}])));
  let L=0,w=0,mn=1e9,ms=0;for(let s=0;s<48;s++){if(v[s]==null)continue;const l=src.load(a,s);L+=l;w+=v[s]*l;if(v[s]<mn){mn=v[s];ms=s}}return {day:w/L,min:mn,minS:ms}}
 
 function priceDraw(a,src){const svg=$("price");clear(svg);const W=520,H=230,m={l:44,r:14,t:20,b:26};
@@ -528,7 +637,7 @@ function billDraw(a,src){const box=$("bill");clear(box);let whl,label;
 
 function annualDraw(a){const r=MODEL.A[a].annual;const gt=r.gen_TWh.reduce((x,y)=>x+y,0);const box=$("annual");clear(box);const E=ef();
  const pad=arr=>{const o=new Array(K).fill(0);arr.forEach((x,k)=>o[k]=x);return o};
- const tb=document.createElement("table");tb.innerHTML="<thead><tr><th>電源区分</th><th>エリア内発電 TWh</th><th>発電側 構成比</th><th>消費側 構成比（容量重み）</th><th>消費側 3方式の幅</th></tr></thead>";const tbody=document.createElement("tbody");
+ const tb=document.createElement("table");tb.innerHTML="<thead><tr><th>電源区分</th><th>エリア内発電 TWh</th><th>発電側 構成比</th><th>消費側 構成比（容量重み）</th><th>消費側 従来3方式の幅</th></tr></thead>";const tbody=document.createElement("tbody");
  GROUPS.slice(0,8).forEach((G,k)=>{const gen=G.f.reduce((s,f)=>s+(r.gen_TWh[FI[f]]||0),0);const vals=VARS.map(v=>grp(pad(r.cons_share[v]))[k]);const tr=document.createElement("tr");
   const c0=document.createElement("td");const i=document.createElement("i");i.style.cssText=`display:inline-block;width:10px;height:10px;margin-right:6px;background:${G.c};outline:1px solid #E1E7F2`;c0.appendChild(i);c0.appendChild(document.createTextNode(G.ja));tr.appendChild(c0);
   [fmt(gen,2),fmt(gen/gt*100,1)+"%",fmt(vals[0]*100,1)+"%",`${fmt(Math.min(...vals)*100,1)}–${fmt(Math.max(...vals)*100,1)}%`].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.appendChild(td)});tbody.appendChild(tr)});
@@ -598,13 +707,15 @@ function methodDraw(){const box=$("method");const v=VAL,vp=VALP;const ok=b=>b?'<
 <li><b>連系線潮流</b>：収支が分かっているエリアの式だけを使い、<code>Σ f²/容量</code> が最小になる解を求めます（<code>f = W B_Kᵀ (B_K W B_Kᵀ)⁺ p_K</code>）。データ未着のエリアの出入りは、この解から逆算します。</li>
 <li><b>比例配分トレーシング</b>（Bialek, 1996）で、消費側の電源構成と発電エリアを求めます。</li>
 <li><b>データの段階</b>：T1＝燃料別の実績、T2＝中部の需要・総発電・風力＋太陽光、T3＝東北の需要のみ、T0＝未着（需要は典型日で代用）。未着エリアから流れ込む電気は「未確定」とし、既定では同じエリアの典型日（前年同月・同日種別・同時刻）の発電構成で補完します。9エリアすべてが48コマT1になった日が「確定」です。</li>
-<li><b>典型日</b>：全9エリアがそろった直近12ヶ月（${esc(MODEL.meta.period.join("〜"))}）。月×日種別×30分の消費量加重平均で、潮流推定は3方式。</li>
+<li><b>典型日</b>：全9エリアがそろった直近12ヶ月（${esc(MODEL.meta.period.join("〜"))}）。月×日種別×30分の消費量加重平均で、従来3方式に加え、容量制約の試算を切り替えられます。</li>
 </ol>
 <h3>B. 検証</h3>
+<p><b>V4とV8の違い</b>　V4の超過率は推定潮流の絶対値が旧代表容量を超える割合です。V8は<a href="https://web-kohyo.occto.or.jp/kks-web-public/download">OCCTO公表の方向別運用容量</a>を30分ごとの上下限に用いる追加試算です。容量を満たす範囲で純送電の補正量の二乗和を最小化し、次に従来と同じ容量重みで配分します。</p>
+<p>2026年3月13日01時から3月末は南福光の経路を停止扱いとし、4月から中地域の交流ループを反映しました。中部・北陸・関西の各フェンスは複数経路の合計を制約します。経路ごとの分流は一意に決まりません。関西中国の東西断面は同一枝に両制約を適用した近似です。<a href="capacity.html">初回の全件検証と感度分析</a></p>
 <p>V1 JEPX処理の外部照合：${ok(j.pass)}　最大誤差 ${j.max_abs_diff} 円/kWh（監視等委の公表値、2024年度）</p>
 <div class="scroll"><table><thead><tr><th>エリア</th><th>本モデル</th><th>公表値</th><th>差</th></tr></thead><tbody>${jr}</tbody></table></div>
 <p style="margin-top:10px">V2 需給の恒等式／V4 潮流推定方式による構造的不確実性（総変動距離の平均、pp）</p>
-<div class="scroll"><table><thead><tr><th>エリア</th><th>|残差| P99 (MW)</th><th>最小ノルム vs 容量重み</th><th>ループ内DC=0 vs 容量重み</th></tr></thead><tbody>${ab}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th>エリア</th><th>|残差| P99 (MW)</th><th>最小ノルム vs 容量重み</th><th>旧DC経路=0 vs 容量重み</th></tr></thead><tbody>${ab}</tbody></table></div>
 <p style="margin-top:10px">V7 速報の精度（アウトオブサンプル）：確定済みの12ヶ月（${fmt(vp.n_slots)}コマ）で、北海道＝未着、東北＝需要のみ、中部＝T2 に落として速報を再計算し、確定値と比べました。補完には前月の典型日を使っています（テスト月を含まない）。カッコ内はP95。</p>
 <div class="scroll"><table><thead><tr><th>表示エリア</th><th>補完前の未確定 %</th><th>補完後の構成の差 pp</th><th>補完後のCO₂誤差 g/kWh</th><th>非化石比率の誤差 pp</th></tr></thead><tbody>${pr}</tbody></table></div>
 <p>V3 連系線の全国収支：平均 ${fmt(v.V3_network_closure_MW.mean,1)} MW（総流量 ${fmt(v.V3_network_closure_MW.mean_gross_abs)} MW に対して）。V6 典型日モデルの決定性：SHA-256 <code>${esc(v.V6_model_sha256.slice(0,24))}…</code>。</p>
@@ -630,6 +741,7 @@ function render(){
  const a=area();const p=GEO.prefs.find(p=>p.pref===S.pref);
  badges();
  if(S.mode==="market"){marketDraw(a);return}
+ trialPanel(a);
  if(p&&p.area==="10"&&!p.split.length){showOkinawa();return}
  const src=SRC();const s=S.slot;
  const k=kpis(a,src,s);const os=mapDraw(a,src,s);const o=origDraw(a,src,s);const ce=certDraw(a,src,s);const st=stackDraw(a,src);const cc=co2Draw(a,src);const pr=priceDraw(a,src);const b=billDraw(a,src);const an=annualDraw(a);
@@ -640,11 +752,11 @@ function render(){
  $("t4").textContent=st?`${AJ(a)}・${when}：${src.kind==="day"&&st.last<47?`${hhmm(st.last)}までの`:"1日平均の"}非化石比率は${fmt(st.nfDay*100,0)}%。太陽光の割合は${hhmm(st.solarS)}台に最大の${fmt(st.solarPeak*100,0)}%`:`${AJ(a)}・${when}：データ未着`;
  $("d4").textContent=src.kind==="day"?(isPre(src,a,Math.max(0,st?st.last:0))?"速報：一部エリアのデータが未着のため、そこから流れ込む分は推計（または未確定）です。確定は全エリアの公開後。":"確定：全エリアの燃料別実績にもとづく値です。"):"選択エリアで消費される電気の電源構成（トレース後、典型日の30分平均）。縦線は選択時刻。";
  $("t5").textContent=cc?`CO₂原単位は${src.kind==="day"?"この日":"1日"}平均${fmt(cc.day)} g/kWh、最も低いのは${hhmm(cc.minS)}の${fmt(cc.min)} g/kWh`:"CO₂原単位：—";
- $("d5").textContent=src.kind==="typ"?"消費側CO₂原単位（直接燃焼）。帯は潮流推定3方式の最小〜最大。":"消費側CO₂原単位（直接燃焼）。未確定分を除いた、特定できた部分の原単位です。";
+ $("d5").textContent=activeTrial()?"運用容量の上下限を反映した推定値。純融通の追加補正は上部に表示します。":src.kind==="typ"?"消費側CO₂原単位（直接燃焼）。帯は潮流推定3方式の最小〜最大。":"消費側CO₂原単位（直接燃焼）。未確定分を除いた、特定できた部分の原単位です。";
  $("t6").textContent=pr?`卸価格は${hhmm(pr.mnS)}に最安の${fmt(pr.mn,1)}円、${hhmm(pr.mxS)}に最高の${fmt(pr.mx,1)}円`:"卸価格：—";
  $("d6").textContent=src.kind==="day"?`この日のエリアプライス（実線）と、典型日（${src.monthIdx+1}月・${src.daytype?"土日祝":"平日"}）のP10〜P90の帯・平均（水色）。`:"エリアプライスの平均（実線）と、同じ月・日種別・時刻の観測値の10〜90パーセンタイル（帯）。";
  $("t7").textContent=`${S.kwh}kWh/月の場合：単価は約${fmt(b.unit,1)}円/kWh、そのうち卸電力部分は${fmt(b.whl*(1+S.tax/100),1)}円`;
- $("t8").textContent=`典型日モデル通年：${AJ(a)}で消費される電気のCO₂原単位は${fmt(an.ci)} g/kWh、自エリアで発電された電気は${fmt(an.own*100,0)}%`;
+ $("t8").textContent=`従来の容量重み・通年：${AJ(a)}で消費される電気のCO₂原単位は${fmt(an.ci)} g/kWh、自エリアで発電された電気は${fmt(an.own*100,0)}%`;
 }
 function showOkinawa(){for(const id of ["kpis","bill","annual","map","orig","cert","stack","co2","price"])clear($(id));
  $("kpis").innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="l">沖縄エリア</div><div class="v" style="font-size:17px">データ未取得（沖縄電力サイトが自動取得を拒否するため）。沖縄は本土と連系していない独立系統です。</div></div>';
@@ -653,15 +765,41 @@ function badges(){const b=$("badges");clear(b);const add=(k,x,cls)=>{const s=doc
  if(S.mode==="daily"&&DAY[S.date]){const st=DAY[S.date].status;const J=DAY[S.date],ls=daySrc(J).lastSlot;const miss=AREAS.filter(a=>J.tiers[a].slice(0,ls+1).split("").some(c=>c!=="1")).map(AJ);add("状態",st==="final"?"確定（全9エリアの実績）":st==="prelim"?`速報（未着：${miss.join("・")||"なし"}）`:"価格のみ（需給実績は未公開）",st==="final"?"fin":"pre")}
  add("最新データ",IDX.latest_data_slot.slice(0,16).replace("T"," ")+" JST");add("外部照合",`JEPX 誤差≤${VAL.V1_jepx_vs_egc.max_abs_diff}円`);add("典型日",MODEL.meta.period.join("〜"));}
 
+// Pin all hosted data to one public revision. Recover the full bundled snapshot on startup failure.
+const hosted=location.hostname==="japan-power-trace.null-users.chatgpt.site";
+let dataRoot="";
+/** Retrieve one public asset from the selected revision. */
+async function fetch(path,options={}){
+ const result=await window.fetch(dataRoot+path,dataRoot?{...options,credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)}:options);
+ if(!result.ok)throw new Error(path+" "+result.status);
+ return result;
+}
+/** Select a coherent set of input files before mounting the controls. */
 async function boot(){const k=$("kpis");
+ if(hosted){
+  try{
+   const head=await window.fetch("https://api.github.com/repos/naohiro701/japan-power-trace/git/ref/heads/main",{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(4000),cache:"no-cache"});
+   const rev=(await head.json()).object?.sha;
+   if(/^[0-9a-f]{40}$/.test(rev))dataRoot="https://raw.githubusercontent.com/naohiro701/japan-power-trace/"+rev+"/docs/";
+  }catch(err){console.info("Using bundled data",err.message)}
+ }
  try{let got=0;const show=()=>{k.textContent=`データを読み込み中… ${(got/1e6).toFixed(1)} MB`};show();
   const load=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw new Error(f+" "+r.status);const rd=r.body.getReader();const ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;show()}return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))};
-  [MODEL,GEO,VAL,VALP,MAN,IDX,MKT]=await Promise.all(["data/model.json","data/geo.json","data/validation.json","data/validation_prelim.json","data/manifest.json","data/daily/index.json","data/market.json"].map(load));
+  const readSnapshot=async()=>{
+    [MODEL,GEO,VAL,VALP,MAN,IDX,MKT]=await Promise.all(["data/model.json","data/geo.json","data/validation.json","data/validation_prelim.json","data/manifest.json","data/daily/index.json","data/market.json"].map(load));
+    const current=IDX.dates.filter(d=>d.status!=="price_only").at(-1);
+    await loadDay(current.date);
+  };
+  try{await readSnapshot()}catch(err){
+   if(!dataRoot)throw err;
+   dataRoot="";
+   await readSnapshot();
+  }
   for(const a of AREAS){const r=MODEL.A[a];TD[a]={gen:dec(r.gen),cons:{},orig:{}};for(const v of VARS){TD[a].cons[v]=dec(r.cons[v]);TD[a].orig[v]=dec(r.orig[v])}}
   const gen=IDX.dates.filter(d=>d.status!=="price_only");const last=gen[gen.length-1];S.date=last.date;DEF.date=last.date;
-  await loadDay(S.date);S.slot=last.last_slot??24;S.month=+S.date.slice(5,7);S.dt=DAY[S.date].daytype;
-  $("sbfoot").textContent="毎時自動更新。値はすべて公開データから再計算できます。";
-  initControls();methodDraw();render();
+  S.slot=last.last_slot??24;S.month=+S.date.slice(5,7);S.dt=DAY[S.date].daytype;
+  $("sbfoot").textContent=(hosted?(dataRoot?"GitHubから取得":"同梱データを表示中"):"データ最終時点")+" ｜ "+IDX.latest_data_slot+" JST";
+  initControls();methodDraw();render();initCapacity();
  }catch(e){k.textContent="データを読み込めませんでした："+e.message;console.error(e)}}
 boot();
 }

@@ -47,14 +47,23 @@ def load_keito():
 
 
 def load_tohoku():
+    """Load optional hourly demand, tolerating an unpublished new-year file."""
+    # Ignore empty releases only. Continue to fail on unexpected nonempty schemas.
     fr = []
     for p in sorted((RAW / "tohoku_juyo").glob("juyo_*_tohoku.csv")):
         t = p.read_bytes().decode("cp932").splitlines()
-        hi = next(i for i, l in enumerate(t) if l.startswith("DATE"))
+        if not any(line.strip() for line in t):
+            print(f"Warning: no hourly data in {p.name}", file=sys.stderr)
+            continue
+        hi = next((i for i, line in enumerate(t) if line.startswith("DATE")), None)
+        if hi is None:
+            raise ValueError(f"Missing DATE header in {p.name}")
         d = pd.read_csv(io.StringIO("\n".join(t[hi:])))
         d.columns = ["date", "time", "v"]
         d["ts"] = pd.to_datetime(d.date + " " + d.time, format="%Y/%m/%d %H:%M")
         fr.append(d[["ts", "v"]])
+    if not fr:
+        return pd.Series(dtype=float, index=pd.DatetimeIndex([]))
     h = pd.concat(fr).drop_duplicates("ts", keep="last").set_index("ts").v.astype(float) * 10   # 万kW -> MW
     s = pd.concat([h, h.set_axis(h.index + pd.Timedelta(minutes=30))]).sort_index()
     return s

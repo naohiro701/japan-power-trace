@@ -3,11 +3,11 @@
 Method
 ------
 1. Inter-area line flows.  TSO data give only each area's NET interconnector position
-   (import>0).  Line flows on the 10-line inter-area graph are estimated as the minimum-
-   Euclidean-norm solution of the node balance  B f = p  (p = net export), i.e. f = B⁺p.
-   On radial parts of the graph this is exact; on the two loops
-   (中部–北陸–関西, 関西–中国–四国) it splits flow equally-weighted.
-   Robustness variant "noloopdc": DC links inside loops (南福光 BTB, 阿南紀北 HVDC) fixed at 0.
+   (import>0). The baseline minimizes sum(f_l**2 / reference_MW_l) at the
+   balanced projection p - mean(p). These legacy weights impose no flow limits.
+   Two independent cycles make the line split non-unique. The noloopdc variant
+   zeroes two legacy paths as a sensitivity even after the BTB retirement.
+   See capacity.py for the separate bounded, date-aware comparison.
 2. Proportional sharing (Bialek 1996, IEEE Proc. Gen. Trans. Distrib. 143(4)):
    every node is a perfect mixer.  For node i with throughput P_i = G_i + Σ_in f,
        P_i x_i − Σ_j F_ji x_j = G_i      (x_i: fuel-share vector of power leaving/consumed at i)

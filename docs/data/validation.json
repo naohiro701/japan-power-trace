@@ -164,5 +164,78 @@
   "assumptions": "LNG 80% CC / 20% steam; 火力その他=石油; non-fossil, storage, その他=0",
   "ef_source": "https://www.meti.go.jp/shingikai/enecho/shigen_nenryo/kogyo/pdf/003_s01_00.pdf"
  },
- "V6_model_sha256": "514db3b93ff00ed18f7b90d329f55377ca781a092728f5d22a247bb607dbc0fd"
+ "V6_model_sha256": "514db3b93ff00ed18f7b90d329f55377ca781a092728f5d22a247bb607dbc0fd",
+ "V8_capacity": {
+  "key": "c916e594739c56e9c78da0454a38e0b0aca35762fed8485aa1a5614e4687be0f",
+  "period": [
+   "2025-12",
+   "2026-11"
+  ],
+  "slots": 17520,
+  "matched": 14105,
+  "adjusted": 3415,
+  "unbalanced_raw": 17287,
+  "max_extra_MW": 797.9527777821052,
+  "max_bound_error_MW": 9.172715635941131e-07,
+  "source_sha256": {
+   "2025-12": "c83a2b003d097affa5027265f4c12aa46672155dd603b50d5b85521cd4c66e78",
+   "2026-01": "997fd447c65fab788351b9c1c687b2fa8c81eae2dcd4310d46316b5ad8025006",
+   "2026-02": "4a656a35888f7a86c76c34e3387ec9542a9a2a7d49af98dfbea86cce32f21e26",
+   "2026-03": "ea47ace6c8edd033aae8dea5fa76df5551ccc9e3921103988aa473b3397e0553",
+   "2026-04": "3ee6c127d59609c5d561ce50300418c0c82c8ae8509d0b2dd331ef98f6b96e93",
+   "2026-05": "e61d50148e3020dbdfb02ca6deb8f78c1d72e5720e8dc9faab3eb87ebff52af6",
+   "2026-06": "6cffdac1e8fe184e68c106be072df754069344dd42de538ea5e7e173b312fb58",
+   "2026-07": "3759215f0d562be3d8f425e2d18ec624df111b168431b166a127607c1e5855a7",
+   "2026-08": "3d8020a1f3e8fa804970ab1171b4449764c7411582240766357a8a3b2b043876",
+   "2026-09": "848cf55082c19801ff5d1058aeca72a54c3081cff020903e3a61009bd63b673d",
+   "2026-10": "0740da45e7f6c9ec046d11f7b159cbcba560e75588a224b2835f5d3688143f8e",
+   "2026-11": "f142dae2b3970f0874feb61dc29b408f9b5926018c3266be668d05c5ff6d3367"
+  },
+  "method": "OCCTO 04 / JST / MW / min squared net correction then capw / both east-west limits",
+  "base_over_count": [
+   2,
+   1300,
+   1,
+   1408,
+   810,
+   476,
+   25,
+   17019,
+   0,
+   849,
+   669,
+   40,
+   86
+  ],
+  "monitors": [
+   "01-02",
+   "02-03",
+   "03-04",
+   "04-05 (incl. radial)",
+   "04-06",
+   "05-06",
+   "06-07",
+   "06-08",
+   "07-08",
+   "07-09",
+   "04-out",
+   "05-in",
+   "06-in"
+  ],
+  "active_slots": [
+   17520,
+   17520,
+   17520,
+   5808,
+   4898,
+   4898,
+   17520,
+   17520,
+   17520,
+   17520,
+   12622,
+   17520,
+   12622
+  ]
+ }
 }

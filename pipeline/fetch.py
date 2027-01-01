@@ -78,6 +78,10 @@ def save(man, rel, url, r, note=None):
     if r is None: LOG.append(f"ERR {rel}"); return
     if r.status_code == 304: return
     if r.status_code != 200: LOG.append(f"{r.status_code} {rel}"); return
+    # A future Tohoku CSV can return HTTP 200 with an empty body at year rollover.
+    if rel.startswith("tohoku_juyo/") and not r.content.strip():
+        LOG.append(f"empty release, keeping previous data: {rel}")
+        return
     if record(man, rel, url, r.content, r, note):
         p.write_bytes(r.content); LOG.append(f"updated {rel} ({len(r.content)} B)")
 

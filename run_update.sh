@@ -11,4 +11,5 @@ python3 pipeline/validate.py > /dev/null
 python3 pipeline/daily.py
 python3 pipeline/market.py
 python3 pipeline/validate_prelim.py 1 > /dev/null
+python3 pipeline/capacity.py || echo "::warning::OCCTO comparison unavailable. Publishing baseline only."
 python3 pipeline/build_web.py
